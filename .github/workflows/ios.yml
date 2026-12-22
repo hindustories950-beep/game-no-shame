@@ -1,30 +1,30 @@
 name: Build iOS IPA (unsigned)
-
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
-
 jobs:
   build-ios:
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - name: Install dependencies
         run: npm install
-
       - name: Add iOS platform
-        run: npx cap add ios
-
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap add ios
       - name: Sync Capacitor
         run: npx cap sync ios
+
+      - name: Apply app icon
+        run: |
+          cp resources/app-icon.png resources/icon.png
+          npx --yes @capacitor/assets generate --ios || true
+          cp resources/app-icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
 
       - name: Build unsigned app
         run: |
@@ -41,7 +41,7 @@ jobs:
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          APP_PATH=$(find build/Build/Products -name "*.app" | head -n 1)
           echo "App: $APP_PATH"
           cp -R "$APP_PATH" Payload/
           zip -r Game-No-Shame-unsigned.ipa Payload
