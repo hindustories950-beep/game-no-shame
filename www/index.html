@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Game No Shame — PC Download</title>
+<style>
+:root{color-scheme:dark;--bg:#05060f;--panel:#0d1026;--panel2:#141838;--line:#2a2f63;--txt:#eef0ff;--dim:#9aa3d8;--cyan:#22d3ee;--pink:#f472b6;--vio:#a78bfa;--gold:#fbbf24;--green:#34d399;--red:#fb7185}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:radial-gradient(1000px 600px at 80% -10%,#2b1a5e 0,transparent 60%),radial-gradient(800px 500px at 0% 110%,#083344 0,transparent 55%),var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{font-size:clamp(28px,5vw,44px);margin:0;letter-spacing:.5px;background:linear-gradient(90deg,var(--cyan),var(--vio),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.sub{color:var(--dim);margin:4px 0 0;font-size:15px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 16px;text-align:center;min-width:96px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+.stat.coins b{color:var(--gold)}.stat.xp b{color:var(--cyan)}.stat.lvl b{color:var(--pink)}
+.xpbar{height:8px;background:#1a1e42;border-radius:99px;overflow:hidden;margin:14px 0 20px;border:1px solid var(--line)}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));width:0;transition:width .5s}
+.dl{background:linear-gradient(135deg,#164e63,#3b0764);border:1px solid var(--cyan);border-radius:18px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:22px;box-shadow:0 0 32px rgba(34,211,238,.18)}
+.dl h2{margin:0 0 4px;font-size:20px}.dl p{margin:0;color:#c7cdf5;font-size:14px;max-width:560px;line-height:1.5}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 18px;min-height:40px;font-weight:600}
+button:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.35)}
+button.primary{background:linear-gradient(90deg,#0891b2,#7c3aed);border:none;color:#fff;font-size:16px;padding:13px 24px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;width:100%;display:block}
+.card:hover{transform:translateY(-3px);border-color:var(--vio)}
+.card .ic{font-size:38px;line-height:1;display:block;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:18px}.card p{margin:0 0 12px;color:var(--dim);font-size:13px;line-height:1.45;min-height:36px}
+.card .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.card .meta b{color:var(--gold)}
+#gameView{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{margin:0;font-size:26px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.hud .stat{min-width:78px;padding:6px 12px}.hud .stat b{font-size:17px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+canvas{background:#070918;border:1px solid var(--line);border-radius:14px;max-width:100%;height:auto;touch-action:none}
+.msg{min-height:24px;font-size:16px;text-align:center;color:#dbe2ff}
+.msg b{color:var(--gold)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hint{color:var(--dim);font-size:13px;text-align:center;line-height:1.6}
+kbd{background:#1e2247;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12px}
+.board{display:grid;gap:8px}
+.ttt{grid-template-columns:repeat(3,92px)}
+.ttt button{height:92px;font-size:44px;background:#101331;border-radius:16px}
+.mem{grid-template-columns:repeat(4,76px)}
+.mem button{height:76px;font-size:32px;background:#101331;border-radius:14px}
+.mem button.open{background:#232861}.mem button.done{background:#064e3b;border-color:var(--green)}
+.pads{display:grid;grid-template-columns:repeat(2,140px);gap:12px}
+.pads button{height:110px;border-radius:20px;font-size:15px;font-weight:800;letter-spacing:1px;color:#0b0d20;opacity:.55;transition:opacity .12s,transform .12s}
+.pads button.lit{opacity:1;transform:scale(1.05);box-shadow:0 0 30px currentColor}
+.chess{grid-template-columns:repeat(8,min(11vw,58px));gap:0;border:3px solid var(--line);border-radius:10px;overflow:hidden}
+.chess button{height:min(11vw,58px);min-height:0;border:none;border-radius:0;font-size:min(7.5vw,38px);padding:0;line-height:1}
+.chess .lt{background:#c7cdf5}.chess .dk{background:#4c3a8f}
+.chess .sel{outline:3px solid var(--gold);outline-offset:-3px}
+.chess .hintSq{box-shadow:inset 0 0 0 4px rgba(52,211,153,.85)}
+footer{color:var(--dim);font-size:13px;text-align:center;margin-top:28px;line-height:1.7}
+.devOverlay{position:fixed;inset:0;background:rgba(3,4,14,.78);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.devOverlay.show{display:flex}
+.devPanel{background:var(--panel);border:1px solid var(--vio);border-radius:20px;max-width:480px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 0 40px rgba(167,139,250,.35)}
+.devPanel h2{margin:0 0 4px}.devPanel p{color:var(--dim);font-size:13px;line-height:1.5}
+.devGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.devGrid button{text-align:left}
+.devPanel input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0a0d24;color:var(--txt);font:inherit;margin:8px 0}
+.toggleOn{border-color:var(--green)!important;color:var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(80px);background:#1b2050;border:1px solid var(--gold);color:#fff;padding:12px 22px;border-radius:99px;font-weight:700;z-index:9;transition:transform .35s;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.poolRow{display:flex;gap:14px;align-items:stretch;justify-content:center;flex-wrap:wrap;width:100%}
+.poolSide{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px 12px;min-width:112px}
+.poolSide .plabel{font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+.poolSide .ppct{font-size:22px;font-weight:800;color:var(--gold)}
+.poolPower{writing-mode:vertical-lr;direction:rtl;width:38px;height:250px;accent-color:var(--gold);cursor:pointer}
+.poolSide .shootBtn{width:100%;padding:14px 6px;font-size:16px}
+@media(max-width:640px){.poolSide{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%}.poolPower{writing-mode:horizontal-tb;direction:ltr;width:min(260px,70vw);height:38px}.poolSide .shootBtn{width:auto;padding:12px 26px}}
+@media(max-width:560px){.ttt{grid-template-columns:repeat(3,84px)}.ttt button{height:84px}.mem{grid-template-columns:repeat(4,68px)}.mem button{height:68px}.pads{grid-template-columns:repeat(2,128px)}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <div id="hub">
+    <header class="top">
+      <div><h1>GAME NO SHAME</h1><p class="sub">12 neon games · levels · demo coins &amp; XP · keyboard + mouse</p></div>
+      <div class="stats">
+        <div class="stat coins"><b id="sCoins">0</b><span>Demo coins</span></div>
+        <div class="stat xp"><b id="sXp">0</b><span>XP</span></div>
+        <div class="stat lvl"><b id="sLvl">1</b><span>Player level</span></div>
+      </div>
+    </header>
+    <div class="xpbar"><i id="xpFill"></i></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button id="settingsBtn">⚙️ Settings</button></div>
+    <section class="dl">
+      <div>
+        <h2>⬇ Download for PC</h2>
+        <p>One single file — all 12 games inside. Click download, then double-click <b>Game-No-Shame.html</b> on your PC. It opens in Chrome/Edge and works fully offline. Your coins, XP and levels save in the browser.</p>
+      </div>
+      <button class="primary" id="dlBtn">⬇ Download Game-No-Shame.html</button>
+    </section>
+    <div class="grid" id="grid"></div>
+    <footer>Demo coins only — no real money, no payments.<br>Online Tic-Tac-Toe rooms need a server, so online play stays in the Muse version. This PC file has vs-computer and 2-player on the same keyboard.</footer>
+  </div>
+
+  <div id="gameView">
+    <div class="bar">
+      <button id="backBtn">← All games</button>
+      <h2 id="gTitle"></h2>
+      <div class="hud" id="hud"></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</div>
+<div class="devOverlay" id="devOverlay">
+  <div class="devPanel" role="dialog" aria-label="Settings and developer panel">
+    <h2>⚙️ Settings</h2>
+    <p>Game No Shame PC — demo coins only, no real money. Progress saves in this browser.</p>
+    <div id="devLocked">
+      <p><b>Developer mode</b> is locked. Enter the developer code to unlock cheats and testing tools.</p>
+      <input id="devCode" type="password" inputmode="numeric" placeholder="Developer code" autocomplete="off">
+      <button class="primary" id="devUnlock" style="width:100%">🔓 Unlock developer mode</button>
+      <p id="devErr" style="color:var(--red)"></p>
+    </div>
+    <div id="devTools" style="display:none">
+      <p style="color:var(--green)"><b>🛠️ Developer mode ON</b> — demo only.</p>
+      <div class="devGrid">
+        <button id="devCoins">🪙 +1,000 demo coins</button>
+        <button id="devXp">⭐ +500 XP (level up)</button>
+        <button id="devUnlockAll">🚀 Unlock all ships, galaxies &amp; levels</button>
+        <button id="devGod">🛡️ God mode: OFF</button>
+        <button id="devSkip">⏭️ Skip level / win current game</button>
+        <button id="devMaxLevel">⬆️ Set all games to level 10</button>
+        <button id="devReset" style="color:var(--red)">🗑️ Reset all progress</button>
+        <button id="devLock">🔒 Lock developer mode</button>
+      </div>
+    </div>
+    <button id="devClose" style="width:100%;margin-top:6px">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------- save ---------- */
+var SAVE_KEY="galaxyArcadePCv1";
+var S={coins:100,xp:0,levels:{},best:{}};
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(S,p);}}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function lvlOf(id){return S.levels[id]||1;}
+function playerLevel(){return Math.floor(S.xp/200)+1;}
+var toastTimer=null;
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},2600);}
+function award(coins,xp,why){S.coins+=coins;S.xp+=xp;save();refreshStats();toast("+"+coins+" coins · +"+xp+" XP"+(why?" — "+why:""));}
+function levelUp(id){S.levels[id]=lvlOf(id)+1;save();return S.levels[id];}
+function setBest(id,v){if(v>(S.best[id]||0)){S.best[id]=v;save();}}
+function refreshStats(){
+  document.getElementById("sCoins").textContent=S.coins;
+  document.getElementById("sXp").textContent=S.xp;
+  document.getElementById("sLvl").textContent=playerLevel();
+  document.getElementById("xpFill").style.width=((S.xp%200)/2)+"%";
+}
+/* ---------- stars ---------- */
+(function(){var c=document.getElementById("stars"),x=c.getContext("2d"),st=[];
+function rs(){c.width=innerWidth;c.height=innerHeight;st=[];for(var i=0;i<140;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,s:Math.random()*.25+.05});}
+rs();addEventListener("resize",rs);
+(function loop(){x.clearRect(0,0,c.width,c.height);x.fillStyle="#aeb8ff";st.forEach(function(s){x.globalAlpha=.35+Math.random()*.5;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();s.y+=s.s;if(s.y>c.height)s.y=0;});x.globalAlpha=1;requestAnimationFrame(loop);})();})();
+/* ---------- download this file ---------- */
+document.getElementById("dlBtn").addEventListener("click",function(){
+  try{
+    var html="<!doctype html>\n"+document.documentElement.outerHTML;
+    var blob=new Blob([html],{type:"text/html"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Game-No-Shame.html";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    toast("Downloaded! Double-click Game-No-Shame.html on your PC 🎮");
+  }catch(e){toast("Press Ctrl+S to save this page as Game-No-Shame.html");}
+});
+/* ---------- hub / navigation ---------- */
+var GAMES=[
+ {id:"strike",icon:"🚀",name:"Galaxy Strike",desc:"Neon space shooter. Blast waves of alien ships.",keys:"Mouse / ← → move · Space or click shoot"},
+ {id:"snake",icon:"🐍",name:"Snake",desc:"Eat the stars, grow long, don't bite yourself.",keys:"Arrow keys / WASD"},
+ {id:"brick",icon:"🧱",name:"Brick Breaker",desc:"Bounce the ball and smash every brick.",keys:"Mouse / ← → move paddle"},
+ {id:"rocket",icon:"🛸",name:"Rocket Hop",desc:"Thread the rocket through the energy gates.",keys:"Space / click to thrust"},
+ {id:"memory",icon:"🃏",name:"Memory Match",desc:"Flip cards and find every matching pair.",keys:"Mouse click"},
+ {id:"ttt",icon:"❌",name:"Tic-Tac-Toe",desc:"Vs computer or 2 players on one PC.",keys:"Mouse click"},
+ {id:"flow",icon:"🌈",name:"Colour Flow",desc:"Watch the light sequence, repeat it back.",keys:"Mouse click / 1-4 keys"},
+ {id:"bubble",icon:"🫧",name:"Bubble Pop",desc:"Pop bubbles before they float away.",keys:"Mouse click"},
+ {id:"darts",icon:"🎯",name:"Darts",desc:"10 darts. Bullseye is worth 50.",keys:"Mouse aim · click throw"},
+ {id:"chess",icon:"♞",name:"Chess",desc:"Full chess vs the computer. You play White.",keys:"Mouse click"},
+ {id:"ludo",icon:"🎲",name:"Ludo",desc:"Race your tokens home against 3 bots.",keys:"Mouse click"},
+ {id:"pool",icon:"🎱",name:"Pool",desc:"8-ball vs computer or 2 players. Pot your group, then the black.",keys:"Mouse aim · hold click / Space for power"}
+];
+var cleanup=null,currentId=null;
+function renderHub(){
+  refreshStats();
+  var g=document.getElementById("grid");g.innerHTML="";
+  GAMES.forEach(function(game){
+    var b=document.createElement("button");b.className="card";
+    b.innerHTML='<span class="ic">'+game.icon+'</span><h3>'+game.name+'</h3><p>'+game.desc+'</p><div class="meta"><span>Level <b>'+lvlOf(game.id)+'</b></span><span>'+(S.best[game.id]?"Best: "+S.best[game.id]:"")+'</span></div>';
+    b.addEventListener("click",function(){openGame(game);});
+    g.appendChild(b);
+  });
+}
+function hud(items){document.getElementById("hud").innerHTML=items.map(function(i){return '<div class="stat"><b>'+i[1]+'</b><span>'+i[0]+'</span></div>';}).join("");}
+function openGame(game){
+  if(cleanup){cleanup();cleanup=null;}
+  currentId=game.id;
+  document.getElementById("hub").style.display="none";
+  document.getElementById("gameView").style.display="block";
+  document.getElementById("gTitle").textContent=game.icon+" "+game.name;
+  var stage=document.getElementById("stage");stage.innerHTML="";
+  cleanup=ENGINES[game.id](stage,game)||null;
+  window.scrollTo(0,0);
+}
+document.getElementById("backBtn").addEventListener("click",function(){
+  if(cleanup){cleanup();cleanup=null;}
+  currentId=null;
+  document.getElementById("gameView").style.display="none";
+  document.getElementById("hub").style.display="block";
+  renderHub();
+});
+/* helpers shared by engines */
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function msgBox(stage){var m=el("div","msg");stage.appendChild(m);return m;}
+function controls(stage,buttons){var c=el("div","controls");buttons.forEach(function(b){c.appendChild(b);});stage.appendChild(c);return c;}
+function btn(label,fn,primary){var b=el("button",primary?"primary":"",label);b.addEventListener("click",fn);return b;}
+function hint(stage,html){stage.appendChild(el("div","hint",html));}
+function makeCanvas(stage,w,h){var c=document.createElement("canvas");c.width=w;c.height=h;stage.appendChild(c);return c;}
+function keyHandler(fn){var h=function(e){fn(e);};addEventListener("keydown",h);return function(){removeEventListener("keydown",h);};}
+function rafLoop(step){var run=true,last=performance.now();
+  function frame(t){if(!run)return;var dt=Math.min(50,t-last);last=t;step(dt/16.667);requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);return function(){run=false;};}
+var ENGINES={};
+
+/* ============ 1. GALAXY STRIKE ============ */
+ENGINES.strike=function(stage,game){
+  var c=makeCanvas(stage,560,520),x=c.getContext("2d");
+  var m=msgBox(stage);
+  var ship,bullets,foes,parts,keys={},mouseX=null,playing=false,score,wave,lives,spawnT,fireT;
+  function reset(){ship={x:280,y:470};bullets=[];foes=[];parts=[];score=0;wave=lvlOf(game.id);lives=3;spawnT=0;fireT=0;playing=true;m.innerHTML="Wave <b>"+wave+"</b> — clear <b>"+(8+wave*2)+"</b> ships!";drawHud();}
+  function drawHud(){hud([["Score",score],["Wave",wave],["Lives","♥".repeat(Math.max(0,lives))],["Level",lvlOf(game.id)]]);}
+  function spawn(){foes.push({x:30+Math.random()*500,y:-30,hp:wave>=4&&Math.random()<.3?2:1,sp:1+Math.random()*1.2+wave*.12,ph:Math.random()*6.28});}
+  function boom(px,py,col){for(var i=0;i<16;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:26,col:col});}
+  function end(win){
+    playing=false;setBest(game.id,score);
+    if(win){var nl=levelUp(game.id);m.innerHTML="🏆 Wave cleared! Score <b>"+score+"</b>. Level "+nl+" unlocked!";award(30+wave*10,40+wave*10,"Galaxy Strike wave "+wave);}
+    else{m.innerHTML="💥 Ship destroyed. Score <b>"+score+"</b>. Press Start to retry.";if(score>0)award(Math.floor(score/50),Math.floor(score/40),"Galaxy Strike");}
+    drawHud();
+  }
+  function step(dt){
+    x.fillStyle="#070918";x.fillRect(0,0,560,520);
+    x.fillStyle="#39406e";for(var i=0;i<40;i++){x.fillRect((i*97)%560,((i*61)+(performance.now()/14))%520,2,2);}
+    if(playing){
+      var sp=5.2*dt;
+      if(keys.ArrowLeft||keys.a)ship.x-=sp; if(keys.ArrowRight||keys.d)ship.x+=sp;
+      if(keys.ArrowUp||keys.w)ship.y-=sp; if(keys.ArrowDown||keys.s)ship.y+=sp;
+      if(mouseX!==null)ship.x+=(mouseX-ship.x)*.25;
+      ship.x=Math.max(22,Math.min(538,ship.x));ship.y=Math.max(300,Math.min(495,ship.y));
+      fireT-=dt;
+      if((keys[" "]||keys.mouse)&&fireT<=0){bullets.push({x:ship.x,y:ship.y-24});fireT=9;}
+      spawnT-=dt;
+      var goal=8+wave*2;
+      if(spawnT<=0&&foes.length<4+wave){spawn();spawnT=Math.max(26,64-wave*4);}
+      bullets=bullets.filter(function(b){b.y-=9*dt;return b.y>-10;});
+      foes.forEach(function(f){f.y+=f.sp*dt;f.x+=Math.sin(performance.now()/420+f.ph)*1.1*dt;});
+      for(var bi=bullets.length-1;bi>=0;bi--)for(var fi=foes.length-1;fi>=0;fi--){
+        var b=bullets[bi],f=foes[fi];
+        if(Math.abs(b.x-f.x)<20&&Math.abs(b.y-f.y)<20){bullets.splice(bi,1);f.hp--;if(f.hp<=0){boom(f.x,f.y,"#f472b6");foes.splice(fi,1);score+=50;drawHud();if(score>=goal*50){end(true);}}break;}
+      }
+      if(playing)for(var fj=foes.length-1;fj>=0;fj--){var g=foes[fj];
+        if(g.y>530||(Math.abs(g.x-ship.x)<30&&Math.abs(g.y-ship.y)<30)){boom(g.x,Math.min(g.y,500),"#fb7185");foes.splice(fj,1);if(!(window.DEV&&DEV.god))lives--;drawHud();if(lives<=0)end(false);}}
+    }
+    parts=parts.filter(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;x.globalAlpha=Math.max(0,p.life/26);x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3);x.globalAlpha=1;return p.life>0;});
+    x.fillStyle="#22d3ee";bullets.forEach(function(b){x.shadowColor="#22d3ee";x.shadowBlur=10;x.fillRect(b.x-2,b.y-9,4,14);});x.shadowBlur=0;
+    foes.forEach(function(f){x.save();x.translate(f.x,f.y);x.fillStyle=f.hp>1?"#a78bfa":"#f472b6";x.shadowColor=x.fillStyle;x.shadowBlur=14;
+      x.beginPath();x.moveTo(0,18);x.lineTo(18,-12);x.lineTo(6,-6);x.lineTo(-6,-6);x.lineTo(-18,-12);x.closePath();x.fill();
+      x.fillStyle="#fff";x.beginPath();x.arc(0,2,4,0,7);x.fill();x.restore();});
+    if(ship){x.save();x.translate(ship.x,ship.y);var shipCol=(window.DEV&&DEV.unlockAll)?"#fbbf24":"#22d3ee";x.fillStyle=shipCol;x.shadowColor=shipCol;x.shadowBlur=18;
+      x.beginPath();x.moveTo(0,-26);x.lineTo(9,8);x.lineTo(24,20);x.lineTo(8,16);x.lineTo(-8,16);x.lineTo(-24,20);x.lineTo(-9,8);x.closePath();x.fill();
+      x.fillStyle="#fbbf24";x.beginPath();x.moveTo(-6,18);x.lineTo(0,30+Math.random()*8);x.lineTo(6,18);x.fill();x.restore();}
+    if(!playing){x.fillStyle="rgba(5,6,20,.55)";x.fillRect(0,0,560,520);x.fillStyle="#fff";x.font="bold 30px Segoe UI,Arial";x.textAlign="center";x.fillText("GALAXY STRIKE",280,245);x.font="17px Segoe UI,Arial";x.fillStyle="#9aa3d8";x.fillText("Press Start — wave "+lvlOf(game.id),280,278);}
+  }
+  var stopRaf=rafLoop(step);
+  var offKeys=keyHandler(function(e){keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.key)>=0)e.preventDefault();});
+  var up=function(e){keys[e.key.length===1?e.key.toLowerCase():e.key]=false;};addEventListener("keyup",up);
+  function pos(e){var r=c.getBoundingClientRect();return (e.clientX-r.left)*560/r.width;}
+  c.addEventListener("pointermove",function(e){mouseX=pos(e);});
+  c.addEventListener("pointerdown",function(e){mouseX=pos(e);keys.mouse=true;});
+  addEventListener("pointerup",function(){keys.mouse=false;});
+  ship={x:280,y:470};bullets=[];foes=[];parts=[];score=0;wave=lvlOf(game.id);lives=3;drawHud();
+  m.innerHTML="Blast the alien ships. Don't let them past you!";
+  controls(stage,[btn("▶ Start wave",reset,true)]);
+  hint(stage,"<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> or mouse to move · hold <kbd>Space</kbd> or mouse button to shoot");
+  return function(){stopRaf();offKeys();removeEventListener("keyup",up);};
+};
+
+/* ============ 2. SNAKE ============ */
+ENGINES.snake=function(stage,game){
+  var N=20,CELL=24,c=makeCanvas(stage,N*CELL,N*CELL),x=c.getContext("2d");
+  var m=msgBox(stage),snake,dir,nextDir,food,score,playing=false,tickMs,acc=0,goal;
+  function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}while(snake.some(function(s){return s.x===food.x&&s.y===food.y;}));}
+  function reset(){var lv=lvlOf(game.id);snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nextDir=dir;score=0;goal=5+lv*2;tickMs=Math.max(65,150-lv*9);placeFood();playing=true;m.innerHTML="Eat <b>"+goal+"</b> stars to clear level "+lv+"!";drawHud();}
+  function drawHud(){hud([["Stars",score+" / "+goal],["Level",lvlOf(game.id)],["Best",S.best[game.id]||0]]);}
+  function end(win){playing=false;setBest(game.id,score);
+    if(win){var nl=levelUp(game.id);m.innerHTML="🏆 Level cleared! Level "+nl+" is faster with more stars.";award(25+lvlOf(game.id)*5,35,"Snake level clear");}
+    else{m.innerHTML="💀 Crash! You ate <b>"+score+"</b> stars. Press Start to retry.";if(score>0)award(score*2,score*3,"Snake");}
+    drawHud();}
+  function tick(){
+    dir=nextDir;var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(function(s){return s.x===head.x&&s.y===head.y;})){if(window.DEV&&DEV.god){head.x=(head.x+N)%N;head.y=(head.y+N)%N;}else{end(false);return;}}
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){score++;drawHud();if(score>=goal){end(true);return;}placeFood();}
+    else snake.pop();
+  }
+  function step(dt){
+    if(playing){acc+=dt*16.667;while(acc>=tickMs){acc-=tickMs;tick();if(!playing)break;}}
+    x.fillStyle="#070918";x.fillRect(0,0,N*CELL,N*CELL);
+    x.strokeStyle="rgba(80,90,180,.14)";for(var i=1;i<N;i++){x.beginPath();x.moveTo(i*CELL,0);x.lineTo(i*CELL,N*CELL);x.stroke();x.beginPath();x.moveTo(0,i*CELL);x.lineTo(N*CELL,i*CELL);x.stroke();}
+    if(food){x.fillStyle="#fbbf24";x.shadowColor="#fbbf24";x.shadowBlur=14;x.font="19px Arial";x.textAlign="center";x.fillText("★",food.x*CELL+12,food.y*CELL+18);x.shadowBlur=0;}
+    if(snake)snake.forEach(function(s,i){x.fillStyle=i===0?"#34d399":"hsl("+(155+i*3)+",75%,"+(52-i)+"%)";x.shadowColor="#34d399";x.shadowBlur=i===0?12:0;
+      x.beginPath();x.roundRect(s.x*CELL+2,s.y*CELL+2,CELL-4,CELL-4,6);x.fill();x.shadowBlur=0;
+      if(i===0){x.fillStyle="#06281c";x.beginPath();x.arc(s.x*CELL+8,s.y*CELL+9,2.4,0,7);x.arc(s.x*CELL+16,s.y*CELL+9,2.4,0,7);x.fill();}});
+    if(!playing&&!snake){x.fillStyle="#fff";x.font="bold 28px Segoe UI,Arial";x.textAlign="center";x.fillText("SNAKE",240,235);}
+  }
+  var stopRaf=rafLoop(step);
+  var off=keyHandler(function(e){
+    var k=e.key.toLowerCase(),d=null;
+    if(k==="arrowup"||k==="w")d={x:0,y:-1};else if(k==="arrowdown"||k==="s")d={x:0,y:1};
+    else if(k==="arrowleft"||k==="a")d={x:-1,y:0};else if(k==="arrowright"||k==="d")d={x:1,y:0};
+    if(d){e.preventDefault();if(dir&&(d.x!==-dir.x||d.y!==-dir.y))nextDir=d;}
+  });
+  goal=5+lvlOf(game.id)*2;score=0;drawHud();m.innerHTML="Eat the stars, grow long, don't crash.";
+  controls(stage,[btn("▶ Start",reset,true)]);
+  hint(stage,"<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to steer");
+  return function(){stopRaf();off();};
+};
+
+/* ============ 3. BRICK BREAKER ============ */
+ENGINES.brick=function(stage,game){
+  var W=560,H=480,c=makeCanvas(stage,W,H),x=c.getContext("2d");
+  var m=msgBox(stage),paddle,ball,bricks,playing=false,score,lives,mouseX=null,keys={};
+  var COLORS=["#f472b6","#a78bfa","#22d3ee","#34d399","#fbbf24","#fb7185"];
+  function reset(){var lv=lvlOf(game.id),rows=Math.min(3+lv,8),cols=8;bricks=[];
+    for(var r=0;r<rows;r++)for(var col=0;col<cols;col++)bricks.push({x:18+col*66,y:44+r*26,w:60,h:19,col:COLORS[r%COLORS.length],alive:true});
+    paddle={x:W/2-48,w:96};ball={x:W/2,y:H-60,vx:3.4,vy:-(3.6+lv*.25)};score=0;lives=3;playing=true;
+    m.innerHTML="Smash all <b>"+bricks.length+"</b> bricks!";drawHud();}
+  function drawHud(){hud([["Score",score],["Lives","♥".repeat(Math.max(0,lives))],["Level",lvlOf(game.id)]]);}
+  function end(win){playing=false;setBest(game.id,score);
+    if(win){var nl=levelUp(game.id);m.innerHTML="🏆 All bricks smashed! Level "+nl+" unlocked.";award(35,45,"Brick Breaker clear");}
+    else{m.innerHTML="💥 Out of lives. Score <b>"+score+"</b>.";if(score>0)award(Math.floor(score/20),Math.floor(score/15),"Brick Breaker");}
+    drawHud();}
+  function step(dt){
+    x.fillStyle="#070918";x.fillRect(0,0,W,H);
+    if(playing){
+      if(keys.ArrowLeft||keys.a)paddle.x-=7*dt; if(keys.ArrowRight||keys.d)paddle.x+=7*dt;
+      if(mouseX!==null)paddle.x+=((mouseX-paddle.w/2)-paddle.x)*.35;
+      paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));
+      ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+      if(ball.x<9||ball.x>W-9)ball.vx*=-1;
+      if(ball.y<9)ball.vy=Math.abs(ball.vy);
+      if(ball.y>H-34&&ball.y<H-14&&ball.x>paddle.x-6&&ball.x<paddle.x+paddle.w+6&&ball.vy>0){
+        var rel=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2),spd=Math.hypot(ball.vx,ball.vy);
+        ball.vx=rel*spd*.85;ball.vy=-Math.sqrt(Math.max(4,spd*spd-ball.vx*ball.vx));
+      }
+      for(var i=0;i<bricks.length;i++){var b=bricks[i];if(!b.alive)continue;
+        if(ball.x>b.x-8&&ball.x<b.x+b.w+8&&ball.y>b.y-8&&ball.y<b.y+b.h+8){
+          b.alive=false;score+=10;drawHud();
+          if(ball.y<b.y||ball.y>b.y+b.h)ball.vy*=-1;else ball.vx*=-1;
+          if(bricks.every(function(k){return !k.alive;})){end(true);}break;}}
+      if(playing&&ball.y>H+12){if(!(window.DEV&&DEV.god))lives--;drawHud();
+        if(lives<=0)end(false);else{ball={x:W/2,y:H-60,vx:3.4*(Math.random()<.5?-1:1),vy:-4};m.innerHTML="Ball lost! <b>"+lives+"</b> lives left.";}}
+    }
+    if(bricks)bricks.forEach(function(b){if(!b.alive)return;x.fillStyle=b.col;x.shadowColor=b.col;x.shadowBlur=8;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,5);x.fill();x.shadowBlur=0;});
+    if(paddle){x.fillStyle="#22d3ee";x.shadowColor="#22d3ee";x.shadowBlur=14;x.beginPath();x.roundRect(paddle.x,H-26,paddle.w,13,7);x.fill();x.shadowBlur=0;}
+    if(ball){x.fillStyle="#fff";x.shadowColor="#fff";x.shadowBlur=14;x.beginPath();x.arc(ball.x,ball.y,8,0,7);x.fill();x.shadowBlur=0;}
+    if(!playing&&!bricks){x.fillStyle="#fff";x.font="bold 28px Segoe UI,Arial";x.textAlign="center";x.fillText("BRICK BREAKER",W/2,235);}
+  }
+  var stopRaf=rafLoop(step);
+  var off=keyHandler(function(e){keys[e.key.length===1?e.key.toLowerCase():e.key]=true;});
+  var up=function(e){keys[e.key.length===1?e.key.toLowerCase():e.key]=false;};addEventListener("keyup",up);
+  c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();mouseX=(e.clientX-r.left)*W/r.width;});
+  score=0;lives=3;drawHud();m.innerHTML="Bounce the ball, smash every brick.";
+  controls(stage,[btn("▶ Start",reset,true)]);
+  hint(stage,"Move mouse or <kbd>←</kbd> <kbd>→</kbd> · hit the ball with the paddle edge to angle it");
+  return function(){stopRaf();off();removeEventListener("keyup",up);};
+};
+
+/* ============ 4. ROCKET HOP ============ */
+ENGINES.rocket=function(stage,game){
+  var W=560,H=440,c=makeCanvas(stage,W,H),x=c.getContext("2d");
+  var m=msgBox(stage),rocket,gates,playing=false,score,goal,spawnT;
+  function reset(){var lv=lvlOf(game.id);rocket={y:H/2,vy:0};gates=[];score=0;goal=6+lv*2;spawnT=30;playing=true;
+    m.innerHTML="Fly through <b>"+goal+"</b> gates to clear level "+lv+"!";drawHud();}
+  function drawHud(){hud([["Gates",score+" / "+goal],["Level",lvlOf(game.id)],["Best",S.best[game.id]||0]]);}
+  function thrust(){if(playing)rocket.vy=-7.6;}
+  function end(win){playing=false;setBest(game.id,score);
+    if(win){var nl=levelUp(game.id);m.innerHTML="🏆 You made it through! Level "+nl+" unlocked.";award(30,40,"Rocket Hop clear");}
+    else{m.innerHTML="💥 Crash! Gates passed: <b>"+score+"</b>.";if(score>0)award(score*3,score*4,"Rocket Hop");}
+    drawHud();}
+  function step(dt){
+    var grad=x.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#0b1030");grad.addColorStop(1,"#1c0b33");
+    x.fillStyle=grad;x.fillRect(0,0,W,H);
+    x.fillStyle="#39406e";for(var i=0;i<36;i++)x.fillRect(((i*83)-(performance.now()/9))%W<0?((i*83)-(performance.now()/9))%W+W:((i*83)-(performance.now()/9))%W,(i*47)%H,2,2);
+    if(playing){
+      var lv=lvlOf(game.id),gap=Math.max(118,168-lv*7),speed=2.6+lv*.22;
+      rocket.vy+=.42*dt;rocket.y+=rocket.vy*dt;
+      spawnT-=dt;
+      if(spawnT<=0){gates.push({x:W+40,gapY:80+Math.random()*(H-160),passed:false});spawnT=105;}
+      gates.forEach(function(g){g.x-=speed*dt;});
+      gates=gates.filter(function(g){return g.x>-60;});
+      for(var gi=0;gi<gates.length;gi++){var g=gates[gi];
+        if(!g.passed&&g.x<110){g.passed=true;score++;drawHud();if(score>=goal){end(true);break;}}
+        if(Math.abs(g.x-130)<34&&(rocket.y<g.gapY-gap/2+14||rocket.y>g.gapY+gap/2-14)){if(!(window.DEV&&DEV.god)){end(false);break;}}}
+      if(playing&&(rocket.y<14||rocket.y>H-14)){if(window.DEV&&DEV.god){rocket.y=Math.max(14,Math.min(H-14,rocket.y));rocket.vy=0;}else end(false);}
+      gates.forEach(function(g){
+        x.fillStyle="#7c3aed";x.shadowColor="#a78bfa";x.shadowBlur=12;
+        x.beginPath();x.roundRect(g.x-26,-4,52,g.gapY-gap/2+4,8);x.fill();
+        x.beginPath();x.roundRect(g.x-26,g.gapY+gap/2,52,H-(g.gapY+gap/2)+4,8);x.fill();x.shadowBlur=0;
+        x.fillStyle="#22d3ee";x.fillRect(g.x-26,g.gapY-gap/2-5,52,5);x.fillRect(g.x-26,g.gapY+gap/2,52,5);});
+    }
+    if(rocket){x.save();x.translate(130,rocket.y);x.rotate(Math.max(-.45,Math.min(.7,rocket.vy*.055)));
+      x.fillStyle="#f472b6";x.shadowColor="#f472b6";x.shadowBlur=16;
+      x.beginPath();x.moveTo(26,0);x.lineTo(-8,-13);x.lineTo(-16,-22);x.lineTo(-14,0);x.lineTo(-16,22);x.lineTo(-8,13);x.closePath();x.fill();
+      x.fillStyle="#fff";x.beginPath();x.arc(6,0,6,0,7);x.fill();
+      x.fillStyle="#fbbf24";x.beginPath();x.moveTo(-15,-6);x.lineTo(-30-Math.random()*12,0);x.lineTo(-15,6);x.fill();x.restore();}
+    if(!playing&&!rocket){x.fillStyle="#fff";x.font="bold 28px Segoe UI,Arial";x.textAlign="center";x.fillText("ROCKET HOP",W/2,215);}
+  }
+  var stopRaf=rafLoop(step);
+  var off=keyHandler(function(e){if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();thrust();}});
+  c.addEventListener("pointerdown",thrust);
+  goal=6+lvlOf(game.id)*2;score=0;drawHud();m.innerHTML="Tap to thrust. Thread every energy gate.";
+  controls(stage,[btn("▶ Start",reset,true)]);
+  hint(stage,"<kbd>Space</kbd> / <kbd>↑</kbd> / click to thrust");
+  return function(){stopRaf();off();};
+};
+/* ============ 5. MEMORY MATCH ============ */
+ENGINES.memory=function(stage,game){
+  var SYMS=["★","◆","●","▲","♥","☀","☾","✿","♞","⚡","❄","♫"];
+  var m=msgBox(stage),board=el("div","board mem");stage.appendChild(board);
+  var first=null,lock=false,moves,pairs,found;
+  function reset(){
+    var lv=lvlOf(game.id);pairs=Math.min(4+lv,12);found=0;moves=0;first=null;lock=false;
+    var deck=SYMS.slice(0,pairs).concat(SYMS.slice(0,pairs));
+    for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t;}
+    board.style.gridTemplateColumns="repeat("+(pairs<=6?4:pairs<=8?4:6)+",76px)";
+    board.innerHTML="";
+    deck.forEach(function(sym){
+      var b=el("button","","✦");b.dataset.sym=sym;
+      b.addEventListener("click",function(){flip(b);});
+      board.appendChild(b);
+    });
+    m.innerHTML="Find all <b>"+pairs+"</b> pairs in as few moves as you can!";
+    drawHud();
+  }
+  function drawHud(){hud([["Pairs",found+" / "+pairs],["Moves",moves],["Level",lvlOf(game.id)]]);}
+  function flip(b){
+    if(lock||b.classList.contains("open")||b.classList.contains("done"))return;
+    b.classList.add("open");b.textContent=b.dataset.sym;
+    if(!first){first=b;return;}
+    moves++;drawHud();
+    if(first.dataset.sym===b.dataset.sym){
+      first.classList.add("done");b.classList.add("done");first=null;found++;drawHud();
+      if(found===pairs){var nl=levelUp(game.id);var bonus=Math.max(10,60-moves);
+        m.innerHTML="🏆 All pairs found in <b>"+moves+"</b> moves! Level "+nl+" unlocked.";
+        award(20+bonus,40,"Memory Match");}
+    }else{
+      lock=true;var a=first;first=null;
+      setTimeout(function(){a.classList.remove("open");b.classList.remove("open");a.textContent="✦";b.textContent="✦";lock=false;},750);
+    }
+  }
+  pairs=0;found=0;moves=0;drawHud();m.innerHTML="Flip two cards. Match the symbols.";
+  controls(stage,[btn("▶ Start / Shuffle",reset,true)]);
+  hint(stage,"Click cards with the mouse · higher levels add more pairs");
+  reset();
+  return function(){};
+};
+
+/* ============ 6. TIC-TAC-TOE ============ */
+ENGINES.ttt=function(stage,game){
+  var m=msgBox(stage),board=el("div","board ttt");stage.appendChild(board);
+  var cells,turn,mode="cpu",over,wins=0,draws=0,losses=0;
+  var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function winner(b){for(var i=0;i<LINES.length;i++){var L=LINES[i];if(b[L[0]]&&b[L[0]]===b[L[1]]&&b[L[1]]===b[L[2]])return b[L[0]];}return b.every(Boolean)?"draw":null;}
+  function reset(){cells=Array(9).fill("");turn="X";over=false;render();
+    m.innerHTML=mode==="cpu"?"You are <b>✕</b>. Beat the computer!":"Player <b>✕</b> starts. Same PC, take turns!";drawHud();}
+  function drawHud(){hud([["Wins",wins],["Draws",draws],["Losses",losses],["Level",lvlOf(game.id)]]);}
+  function render(){board.innerHTML="";cells.forEach(function(v,i){
+    var b=el("button","",v==="X"?"✕":v==="O"?"◯":"");
+    b.style.color=v==="X"?"#22d3ee":"#f472b6";
+    b.addEventListener("click",function(){play(i);});board.appendChild(b);});}
+  function finish(w){
+    over=true;
+    if(w==="draw"){draws++;m.innerHTML="🤝 It's a draw!";award(5,10,"Tic-Tac-Toe draw");}
+    else if(mode==="cpu"&&w==="X"){wins++;var nl=levelUp(game.id);m.innerHTML="🏆 You win! Computer gets smarter at level "+nl+".";award(25,35,"Tic-Tac-Toe win");}
+    else if(mode==="cpu"){losses++;m.innerHTML="🤖 Computer wins. Try again!";}
+    else{m.innerHTML="🏆 Player <b>"+(w==="X"?"✕":"◯")+"</b> wins!";award(15,20,"2-player Tic-Tac-Toe");}
+    setBest(game.id,wins);drawHud();
+  }
+  function play(i){
+    if(over||cells[i])return;
+    if(mode==="cpu"&&turn==="O")return;
+    cells[i]=turn;render();
+    var w=winner(cells);if(w){finish(w);return;}
+    turn=turn==="X"?"O":"X";
+    if(mode==="cpu"&&turn==="O"){m.innerHTML="Computer is thinking…";setTimeout(cpuMove,420);}
+    else m.innerHTML="Player <b>"+(turn==="X"?"✕":"◯")+"</b> — your turn.";
+  }
+  function cpuMove(){
+    if(over)return;
+    var lv=lvlOf(game.id),empty=cells.map(function(v,i){return v?"":i;}).filter(function(v){return v!=="";});
+    function winningMove(mark){for(var k=0;k<empty.length;k++){var i=empty[k];cells[i]=mark;var w=winner(cells);cells[i]="";if(w===mark)return i;}return -1;}
+    var move=-1;
+    if(lv>=2)move=winningMove("O");
+    if(move<0&&lv>=3)move=winningMove("X");
+    if(move<0&&lv>=4&&!cells[4])move=4;
+    if(move<0)move=empty[Math.floor(Math.random()*empty.length)];
+    cells[move]="O";render();
+    var w=winner(cells);if(w){finish(w);return;}
+    turn="X";m.innerHTML="Your turn — you are <b>✕</b>.";
+  }
+  var modeBtn=btn("Mode: Vs Computer",function(){
+    mode=mode==="cpu"?"2p":"cpu";
+    modeBtn.textContent=mode==="cpu"?"Mode: Vs Computer":"Mode: 2 Players (same PC)";
+    reset();
+  });
+  drawHud();reset();
+  controls(stage,[btn("↻ New round",reset,true),modeBtn]);
+  hint(stage,"Click a square · Online rooms need a server — online play is in the Muse version of Game No Shame");
+  return function(){};
+};
+
+/* ============ 7. COLOUR FLOW ============ */
+ENGINES.flow=function(stage,game){
+  var PADS=[{name:"CYAN",col:"#22d3ee"},{name:"PINK",col:"#f472b6"},{name:"GOLD",col:"#fbbf24"},{name:"GREEN",col:"#34d399"}];
+  var m=msgBox(stage),pads=el("div","pads");stage.appendChild(pads);
+  var seq=[],input=[],accepting=false,round=0;
+  var padBtns=PADS.map(function(p,i){
+    var b=el("button","",p.name);b.style.background=p.col;b.style.color="#0b0d20";
+    b.addEventListener("click",function(){press(i);});pads.appendChild(b);return b;
+  });
+  function drawHud(){hud([["Round",round],["Target",3+lvlOf(game.id)],["Level",lvlOf(game.id)],["Best",S.best[game.id]||0]]);}
+  function light(i,ms){padBtns[i].classList.add("lit");setTimeout(function(){padBtns[i].classList.remove("lit");},ms||340);}
+  function playSeq(){
+    accepting=false;m.innerHTML="Watch the sequence…";
+    seq.forEach(function(v,i){setTimeout(function(){light(v);},550*(i+1));});
+    setTimeout(function(){accepting=true;input=[];m.innerHTML="Your turn — repeat <b>"+seq.length+"</b> colours!";},550*seq.length+350);
+  }
+  function nextRound(){round++;seq.push(Math.floor(Math.random()*4));drawHud();playSeq();}
+  function reset(){seq=[];round=0;drawHud();nextRound();}
+  function press(i){
+    light(i,220);
+    if(!accepting)return;
+    input.push(i);
+    if(seq[input.length-1]!==i){
+      accepting=false;setBest(game.id,round-1);
+      m.innerHTML="💥 Wrong colour! You reached round <b>"+round+"</b>.";
+      if(round>1)award((round-1)*4,(round-1)*5,"Colour Flow");
+      drawHud();return;
+    }
+    if(input.length===seq.length){
+      accepting=false;
+      if(round>=3+lvlOf(game.id)){
+        var nl=levelUp(game.id);setBest(game.id,round);
+        m.innerHTML="🏆 Perfect memory! Level "+nl+" unlocked — longer sequences!";
+        award(30,45,"Colour Flow clear");drawHud();
+      }else{m.innerHTML="✅ Correct! Next round…";setTimeout(nextRound,700);}
+    }
+  }
+  var off=keyHandler(function(e){var n=parseInt(e.key,10);if(n>=1&&n<=4)press(n-1);});
+  drawHud();m.innerHTML="Watch, remember, repeat the colours.";
+  controls(stage,[btn("▶ Start",reset,true)]);
+  hint(stage,"Click the pads or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>");
+  return function(){off();};
+};
+
+/* ============ 8. BUBBLE POP ============ */
+ENGINES.bubble=function(stage,game){
+  var W=560,H=460,c=makeCanvas(stage,W,H),x=c.getContext("2d");
+  var m=msgBox(stage),bubbles=[],playing=false,score,popped,goal,timeLeft,spawnT;
+  var COLS=["#22d3ee","#f472b6","#a78bfa","#34d399","#fbbf24"];
+  function reset(){var lv=lvlOf(game.id);bubbles=[];score=0;popped=0;goal=14+lv*4;timeLeft=30;spawnT=0;playing=true;
+    m.innerHTML="Pop <b>"+goal+"</b> bubbles in 30 seconds!";drawHud();}
+  function drawHud(){hud([["Popped",popped+" / "+goal],["Score",score],["Time",Math.ceil(timeLeft)+"s"],["Level",lvlOf(game.id)]]);}
+  function end(win){playing=false;setBest(game.id,score);
+    if(win){var nl=levelUp(game.id);m.innerHTML="🏆 Goal smashed! Level "+nl+" unlocked.";award(30,40,"Bubble Pop clear");}
+    else{m.innerHTML="⏰ Time up! Popped <b>"+popped+"</b> of "+goal+".";if(popped>0)award(popped,popped*2,"Bubble Pop");}
+    drawHud();}
+  function step(dt){
+    x.fillStyle="#070918";x.fillRect(0,0,W,H);
+    if(playing){
+      timeLeft-=dt/60;spawnT-=dt;
+      if(timeLeft<=0){end(popped>=goal);}
+      if(spawnT<=0){var r=20+Math.random()*22;bubbles.push({x:40+Math.random()*(W-80),y:H+r,r:r,sp:1.1+Math.random()*1.3+lvlOf(game.id)*.12,col:COLS[Math.floor(Math.random()*COLS.length)],ph:Math.random()*6.28});spawnT=Math.max(14,34-lvlOf(game.id)*2);}
+      if(Math.floor(timeLeft*10)!==Math.floor((timeLeft+dt/60)*10))drawHud();
+    }
+    bubbles=bubbles.filter(function(b){b.y-=b.sp*dt;b.x+=Math.sin(performance.now()/500+b.ph)*.7*dt;return b.y>-50;});
+    bubbles.forEach(function(b){
+      x.globalAlpha=.28;x.fillStyle=b.col;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();
+      x.globalAlpha=1;x.strokeStyle=b.col;x.lineWidth=2.5;x.shadowColor=b.col;x.shadowBlur=12;x.stroke();x.shadowBlur=0;
+      x.fillStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18,0,7);x.fill();});
+    if(!playing&&!bubbles.length){x.fillStyle="#fff";x.font="bold 28px Segoe UI,Arial";x.textAlign="center";x.fillText("BUBBLE POP",W/2,225);}
+  }
+  var stopRaf=rafLoop(step);
+  c.addEventListener("pointerdown",function(e){
+    if(!playing)return;
+    var r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
+    for(var i=bubbles.length-1;i>=0;i--){var b=bubbles[i];
+      if(Math.hypot(mx-b.x,my-b.y)<=b.r){bubbles.splice(i,1);popped++;score+=Math.round(50-b.r);drawHud();
+        if(popped>=goal)end(true);break;}}
+  });
+  score=0;popped=0;goal=14+lvlOf(game.id)*4;timeLeft=30;drawHud();
+  m.innerHTML="Pop bubbles before they float away. Small bubbles = more points!";
+  controls(stage,[btn("▶ Start",reset,true)]);
+  hint(stage,"Click / tap bubbles to pop them");
+  return function(){stopRaf();};
+};
+
+/* ============ 9. DARTS ============ */
+ENGINES.darts=function(stage,game){
+  var W=480,H=480,c=makeCanvas(stage,W,H),x=c.getContext("2d");
+  var m=msgBox(stage),darts=[],playing=false,score,aim={x:W/2,y:H/2},t=0;
+  var RINGS=[{r:170,col:"#1e2247",pts:5},{r:135,col:"#eef0ff",pts:10},{r:100,col:"#1e2247",pts:20},{r:68,col:"#22d3ee",pts:30},{r:40,col:"#f472b6",pts:40},{r:18,col:"#fbbf24",pts:50}];
+  function reset(){darts=[];score=0;playing=true;m.innerHTML="10 darts. The aim wobbles more each level — time your click!";drawHud();}
+  function drawHud(){hud([["Score",score],["Darts left",10-darts.length],["Level",lvlOf(game.id)],["Best",S.best[game.id]||0]]);}
+  function pointsFor(px,py){var d=Math.hypot(px-W/2,py-H/2);
+    for(var i=RINGS.length-1;i>=0;i--)if(d<=RINGS[i].r)return RINGS[i].pts;return 0;}
+  function throwDart(){
+    if(!playing)return;
+    var wob=6+lvlOf(game.id)*3.2;
+    var px=aim.x+Math.sin(t*2.1)*wob,py=aim.y+Math.cos(t*1.7)*wob;
+    var pts=pointsFor(px,py);darts.push({x:px,y:py,pts:pts});score+=pts;drawHud();
+    m.innerHTML=pts===50?"🎯 <b>BULLSEYE! +50</b>":pts>0?"+"+pts+" points!":"Missed the board!";
+    if(darts.length>=10){
+      playing=false;setBest(game.id,score);
+      var target=150+lvlOf(game.id)*25;
+      if(score>=target){var nl=levelUp(game.id);m.innerHTML="🏆 Final score <b>"+score+"</b> — target beaten! Level "+nl+" unlocked (more wobble!).";award(35,45,"Darts target beaten");}
+      else{m.innerHTML="Final score <b>"+score+"</b>. Target was "+target+" — try again!";award(Math.floor(score/12),Math.floor(score/10),"Darts");}
+      drawHud();
+    }
+  }
+  function step(dt){
+    t+=dt/60;
+    x.fillStyle="#070918";x.fillRect(0,0,W,H);
+    RINGS.forEach(function(r){x.fillStyle=r.col;x.beginPath();x.arc(W/2,H/2,r.r,0,7);x.fill();
+      x.strokeStyle="rgba(160,170,255,.35)";x.lineWidth=1.5;x.stroke();});
+    x.fillStyle="#0b0d20";x.font="bold 13px Arial";x.textAlign="center";
+    x.fillText("50",W/2,H/2+4);
+    darts.forEach(function(d){x.strokeStyle="#fff";x.lineWidth=2.5;
+      x.beginPath();x.moveTo(d.x-7,d.y-7);x.lineTo(d.x+7,d.y+7);x.moveTo(d.x+7,d.y-7);x.lineTo(d.x-7,d.y+7);x.stroke();
+      x.fillStyle="#fbbf24";x.beginPath();x.arc(d.x,d.y,3.4,0,7);x.fill();});
+    if(playing){
+      var wob=6+lvlOf(game.id)*3.2,px=aim.x+Math.sin(t*2.1)*wob,py=aim.y+Math.cos(t*1.7)*wob;
+      x.strokeStyle="#34d399";x.lineWidth=2;x.shadowColor="#34d399";x.shadowBlur=8;
+      x.beginPath();x.arc(px,py,15,0,7);x.stroke();
+      x.beginPath();x.moveTo(px-22,py);x.lineTo(px+22,py);x.moveTo(px,py-22);x.lineTo(px,py+22);x.stroke();x.shadowBlur=0;
+    }
+    if(!playing&&!darts.length){x.fillStyle="#fff";x.font="bold 28px Segoe UI,Arial";x.textAlign="center";x.fillText("DARTS",W/2,60);}
+  }
+  var stopRaf=rafLoop(step);
+  c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();aim.x=(e.clientX-r.left)*W/r.width;aim.y=(e.clientY-r.top)*H/r.height;});
+  c.addEventListener("pointerdown",function(e){var r=c.getBoundingClientRect();aim.x=(e.clientX-r.left)*W/r.width;aim.y=(e.clientY-r.top)*H/r.height;throwDart();});
+  score=0;drawHud();m.innerHTML="Aim with the mouse. Click to throw. Bullseye = 50!";
+  controls(stage,[btn("▶ Start (10 darts)",reset,true)]);
+  hint(stage,"The green crosshair wobbles — click when it crosses the centre");
+  return function(){stopRaf();};
+};
+/* ============ 10. CHESS vs COMPUTER ============ */
+ENGINES.chess=function(stage,game){
+  var GLYPH={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
+  var VAL={P:100,N:320,B:330,R:500,Q:900,K:0};
+  var m=msgBox(stage),boardEl=el("div","board chess");stage.appendChild(boardEl);
+  var board,selected,over,thinking,capturedByYou,capturedByCpu;
+  function startPos(){
+    var back=["R","N","B","Q","K","B","N","R"],b=[];
+    for(var r=0;r<8;r++){b.push([]);for(var f=0;f<8;f++){
+      if(r===0)b[r].push({t:back[f],c:"b"});else if(r===1)b[r].push({t:"P",c:"b"});
+      else if(r===6)b[r].push({t:"P",c:"w"});else if(r===7)b[r].push({t:back[f],c:"w"});
+      else b[r].push(null);}}
+    return b;
+  }
+  function inside(r,f){return r>=0&&r<8&&f>=0&&f<8;}
+  function pseudo(b,r,f){
+    var p=b[r][f];if(!p)return[];var moves=[],i,nr,nf;
+    function add(rr,ff){if(!inside(rr,ff))return false;var q=b[rr][ff];
+      if(!q){moves.push([rr,ff]);return true;}
+      if(q.c!==p.c)moves.push([rr,ff]);return false;}
+    if(p.t==="P"){var dir=p.c==="w"?-1:1,start=p.c==="w"?6:1;
+      if(inside(r+dir,f)&&!b[r+dir][f]){moves.push([r+dir,f]);
+        if(r===start&&!b[r+2*dir][f])moves.push([r+2*dir,f]);}
+      [-1,1].forEach(function(df){nr=r+dir;nf=f+df;
+        if(inside(nr,nf)&&b[nr][nf]&&b[nr][nf].c!==p.c)moves.push([nr,nf]);});}
+    else if(p.t==="N"){[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(function(d){add(r+d[0],f+d[1]);});}
+    else if(p.t==="K"){for(var dr=-1;dr<=1;dr++)for(var df=-1;df<=1;df++)if(dr||df)add(r+dr,f+df);}
+    else{var dirs=[];
+      if(p.t==="B"||p.t==="Q")dirs=dirs.concat([[1,1],[1,-1],[-1,1],[-1,-1]]);
+      if(p.t==="R"||p.t==="Q")dirs=dirs.concat([[1,0],[-1,0],[0,1],[0,-1]]);
+      dirs.forEach(function(d){nr=r;nf=f;do{nr+=d[0];nf+=d[1];}while(add(nr,nf));});}
+    return moves;
+  }
+  function applyMove(b,r,f,nr,nf){
+    var nb=b.map(function(row){return row.slice();});
+    var p=nb[r][f];nb[nr][nf]=p;nb[r][f]=null;
+    if(p.t==="P"&&(nr===0||nr===7))nb[nr][nf]={t:"Q",c:p.c};
+    return nb;
+  }
+  function kingPos(b,color){for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];if(p&&p.t==="K"&&p.c===color)return[r,f];}return null;}
+  function inCheck(b,color){
+    var k=kingPos(b,color);if(!k)return true;
+    for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];
+      if(p&&p.c!==color&&pseudo(b,r,f).some(function(mv){return mv[0]===k[0]&&mv[1]===k[1];}))return true;}
+    return false;
+  }
+  function legalMoves(b,color){
+    var out=[];
+    for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];if(!p||p.c!==color)continue;
+      pseudo(b,r,f).forEach(function(mv){
+        if(!inCheck(applyMove(b,r,f,mv[0],mv[1]),color))out.push({r:r,f:f,nr:mv[0],nf:mv[1]});});}
+    return out;
+  }
+  function evaluate(b){var s=0;
+    for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];if(!p)continue;
+      var v=VAL[p.t]+(p.t==="P"?(p.c==="w"?(6-r)*6:(r-1)*6):0);
+      s+=p.c==="b"?v:-v;}
+    return s;
+  }
+  function cpuBest(){
+    var moves=legalMoves(board,"b");if(!moves.length)return null;
+    var lv=lvlOf(game.id),best=null,bestScore=-1e9;
+    moves.forEach(function(mv){
+      var b2=applyMove(board,mv.r,mv.f,mv.nr,mv.nf);
+      var score=evaluate(b2)+Math.random()*(lv>=3?8:60);
+      if(lv>=2){var replies=legalMoves(b2,"w");var worst=1e9;
+        if(!replies.length)score+=inCheck(b2,"w")?100000:0;
+        replies.forEach(function(rm){var s2=evaluate(applyMove(b2,rm.r,rm.f,rm.nr,rm.nf));if(s2<worst)worst=s2;});
+        if(replies.length)score=worst;}
+      if(score>bestScore){bestScore=score;best=mv;}
+    });
+    return best;
+  }
+  function drawHud(){hud([["You captured",capturedByYou],["CPU captured",capturedByCpu],["Level",lvlOf(game.id)]]);}
+  function render(){
+    boardEl.innerHTML="";
+    var targets=selected?legalMoves(board,"w").filter(function(mv){return mv.r===selected[0]&&mv.f===selected[1];}):[];
+    for(var r=0;r<8;r++)for(var f=0;f<8;f++)(function(r,f){
+      var p=board[r][f],b=el("button",(r+f)%2?"dk":"lt",p?GLYPH[p.t]:"");
+      b.style.color=p?(p.c==="w"?"#ffffff":"#15102e"):"";
+      if(p)b.style.textShadow=p.c==="w"?"0 1px 3px #000,0 0 6px #22d3ee":"0 0 4px rgba(255,255,255,.35)";
+      if(selected&&selected[0]===r&&selected[1]===f)b.classList.add("sel");
+      if(targets.some(function(mv){return mv.nr===r&&mv.nf===f;}))b.classList.add("hintSq");
+      b.setAttribute("aria-label","square "+(f+1)+","+(8-r));
+      b.addEventListener("click",function(){tap(r,f);});
+      boardEl.appendChild(b);
+    })(r,f);
+  }
+  function checkEnd(turnColor){
+    var moves=legalMoves(board,turnColor);
+    if(moves.length)return false;
+    over=true;
+    if(inCheck(board,turnColor)){
+      if(turnColor==="b"){var nl=levelUp(game.id);setBest(game.id,lvlOf(game.id));
+        m.innerHTML="🏆 <b>Checkmate — you win!</b> Level "+nl+" computer is stronger.";award(60,80,"Chess checkmate win");}
+      else m.innerHTML="♚ Checkmate — computer wins. Rematch?";
+    }else{m.innerHTML="🤝 Stalemate — it's a draw.";award(15,25,"Chess draw");}
+    drawHud();return true;
+  }
+  function tap(r,f){
+    if(over||thinking)return;
+    var p=board[r][f];
+    if(selected){
+      var mv=legalMoves(board,"w").filter(function(x){return x.r===selected[0]&&x.f===selected[1]&&x.nr===r&&x.nf===f;})[0];
+      if(mv){
+        if(board[r][f])capturedByYou++;
+        board=applyMove(board,mv.r,mv.f,mv.nr,mv.nf);selected=null;render();drawHud();
+        if(checkEnd("b"))return;
+        thinking=true;m.innerHTML=inCheck(board,"b")?"Check! Computer is thinking…":"Computer is thinking…";
+        setTimeout(function(){
+          var cm=cpuBest();thinking=false;
+          if(cm){if(board[cm.nr][cm.nf])capturedByCpu++;
+            board=applyMove(board,cm.r,cm.f,cm.nr,cm.nf);}
+          render();drawHud();
+          if(checkEnd("w"))return;
+          m.innerHTML=inCheck(board,"w")?"⚠️ <b>Check!</b> Protect your king.":"Your move — tap a white piece.";
+        },450);
+        return;
+      }
+    }
+    selected=(p&&p.c==="w")?[r,f]:null;render();
+  }
+  function reset(){board=startPos();selected=null;over=false;thinking=false;capturedByYou=0;capturedByCpu=0;
+    render();drawHud();m.innerHTML="You play <b>White</b>. Tap a piece, then tap a green square.";}
+  reset();
+  controls(stage,[btn("↻ New game",reset,true)]);
+  hint(stage,"Pawns promote to Queen automatically · checkmate the black king to level up");
+  return function(){};
+};
+
+/* ============ 11. LUDO vs BOTS ============ */
+ENGINES.ludo=function(stage,game){
+  var W=520,c=makeCanvas(stage,W,W),x=c.getContext("2d");
+  var m=msgBox(stage);
+  /* 52-cell loop on a 15x15 grid (standard Ludo track) */
+  var TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+  var PLAYERS=[
+    {name:"You",col:"#f472b6",start:0,home:[[1.6,1.6],[3.4,1.6],[1.6,3.4],[3.4,3.4]],corner:[0,0]},
+    {name:"Bot Cyan",col:"#22d3ee",start:13,home:[[10.6,1.6],[12.4,1.6],[10.6,3.4],[12.4,3.4]],corner:[9,0]},
+    {name:"Bot Gold",col:"#fbbf24",start:26,home:[[10.6,10.6],[12.4,10.6],[10.6,12.4],[12.4,12.4]],corner:[9,9]},
+    {name:"Bot Green",col:"#34d399",start:39,home:[[1.6,10.6],[3.4,10.6],[1.6,12.4],[3.4,12.4]],corner:[0,9]}
+  ];
+  var SAFE=[0,8,13,21,26,34,39,47];
+  var tokens,turn,dice,awaitingMove,over,busy;
+  function reset(){
+    tokens=PLAYERS.map(function(){return[-1,-1,-1,-1];}); /* -1 base, 0..50 track rel, 51..56 home column, 57 finished */
+    turn=0;dice=0;awaitingMove=false;over=false;busy=false;
+    m.innerHTML="Roll a <b>6</b> to bring a token out. First to get all 4 home wins!";
+    drawHud();draw();
+  }
+  function drawHud(){hud([["Home",tokens[0].filter(function(t){return t===57;}).length+" / 4"],["Dice",dice||"–"],["Level",lvlOf(game.id)]]);}
+  function cellXY(pi,ti){
+    var t=tokens[pi][ti],cell=W/15;
+    if(t===-1)return[PLAYERS[pi].home[ti][0]*cell,PLAYERS[pi].home[ti][1]*cell];
+    if(t===57)return[7.5*cell+(ti-1.5)*9,7.5*cell+(pi-1.5)*9];
+    if(t>=51){var steps=t-50; /* home column toward centre */
+      var dirs=[[1,0],[0,1],[-1,0],[0,-1]],starts=[[1,7],[7,1],[13,7],[7,13]];
+      return[(starts[pi][0]+dirs[pi][0]*(steps-1)+.5)*cell,(starts[pi][1]+dirs[pi][1]*(steps-1)+.5)*cell];}
+    var g=TRACK[(PLAYERS[pi].start+t)%52];
+    return[(g[0]+.5)*cell,(g[1]+.5)*cell];
+  }
+  function draw(){
+    var cell=W/15;
+    x.fillStyle="#0d1026";x.fillRect(0,0,W,W);
+    PLAYERS.forEach(function(p){
+      x.fillStyle=p.col;x.globalAlpha=.22;
+      x.beginPath();x.roundRect(p.corner[0]*cell+4,p.corner[1]*cell+4,6*cell-8,6*cell-8,16);x.fill();x.globalAlpha=1;
+      p.home.forEach(function(h){x.strokeStyle=p.col;x.lineWidth=2;x.beginPath();x.arc(h[0]*cell,h[1]*cell,cell*.62,0,7);x.stroke();});});
+    TRACK.forEach(function(g,i){
+      x.fillStyle=SAFE.indexOf(i)>=0?"#2a2f63":"#161a3d";
+      x.strokeStyle="rgba(130,140,220,.35)";x.lineWidth=1;
+      x.beginPath();x.roundRect(g[0]*cell+1.5,g[1]*cell+1.5,cell-3,cell-3,5);x.fill();x.stroke();
+      if(SAFE.indexOf(i)>=0){x.fillStyle="#fbbf24";x.font="13px Arial";x.textAlign="center";x.fillText("★",g[0]*cell+cell/2,g[1]*cell+cell/2+4.5);}});
+    /* home columns */
+    var hc=[[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]];
+    hc.forEach(function(col,pi){col.forEach(function(g){x.fillStyle=PLAYERS[pi].col;x.globalAlpha=.55;
+      x.beginPath();x.roundRect(g[0]*cell+1.5,g[1]*cell+1.5,cell-3,cell-3,5);x.fill();x.globalAlpha=1;});});
+    x.fillStyle="#1b2050";x.beginPath();x.roundRect(6*cell,6*cell,3*cell,3*cell,10);x.fill();
+    x.fillStyle="#fff";x.font="bold 15px Segoe UI,Arial";x.textAlign="center";x.fillText("HOME",7.5*cell,7.5*cell+5);
+    tokens.forEach(function(list,pi){list.forEach(function(t,ti){
+      var pos=cellXY(pi,ti);
+      var movable=pi===0&&awaitingMove&&canMove(pi,ti,dice);
+      x.fillStyle=PLAYERS[pi].col;x.shadowColor=PLAYERS[pi].col;x.shadowBlur=movable?20:8;
+      x.beginPath();x.arc(pos[0],pos[1],movable?14:12,0,7);x.fill();x.shadowBlur=0;
+      x.strokeStyle=movable?"#fff":"rgba(0,0,0,.4)";x.lineWidth=movable?3:1.5;x.stroke();
+      x.fillStyle="#0b0d20";x.font="bold 12px Arial";x.fillText(String(ti+1),pos[0],pos[1]+4);});});
+  }
+  function canMove(pi,ti,d){
+    var t=tokens[pi][ti];
+    if(t===57)return false;
+    if(t===-1)return d===6;
+    return t+d<=57;
+  }
+  function movableList(pi,d){return tokens[pi].map(function(t,ti){return canMove(pi,ti,d)?ti:-1;}).filter(function(v){return v>=0;});}
+  function doMove(pi,ti,d){
+    var t=tokens[pi][ti];
+    tokens[pi][ti]=t===-1?0:t+d;
+    var nt=tokens[pi][ti],captured=false;
+    if(nt>=0&&nt<=50){
+      var g=(PLAYERS[pi].start+nt)%52;
+      if(SAFE.indexOf(g)<0){
+        tokens.forEach(function(list,op){if(op===pi)return;
+          list.forEach(function(ot,oti){if(ot>=0&&ot<=50&&(PLAYERS[op].start+ot)%52===g){tokens[op][oti]=-1;captured=true;}});});
+      }
+    }
+    return captured;
+  }
+  function checkWin(pi){
+    if(tokens[pi].every(function(t){return t===57;})){
+      over=true;draw();
+      if(pi===0){var nl=levelUp(game.id);setBest(game.id,lvlOf(game.id));
+        m.innerHTML="🏆 <b>You win Ludo!</b> Level "+nl+" bots play smarter.";award(50,70,"Ludo win");}
+      else m.innerHTML="🤖 "+PLAYERS[pi].name+" wins. Rematch?";
+      return true;
+    }
+    return false;
+  }
+  function nextTurn(extra){
+    if(over)return;
+    if(!extra)turn=(turn+1)%4;
+    dice=0;awaitingMove=false;drawHud();draw();
+    if(turn===0){m.innerHTML="Your turn — roll the dice! 🎲";rollBtn.disabled=false;}
+    else{rollBtn.disabled=true;m.innerHTML=PLAYERS[turn].name+" is playing…";setTimeout(botTurn,650);}
+  }
+  function afterMove(pi,d,captured){
+    draw();drawHud();
+    if(checkWin(pi))return;
+    var extra=d===6||captured;
+    if(captured)m.innerHTML=(pi===0?"⚔️ You captured a token! Roll again!":"⚔️ "+PLAYERS[pi].name+" captured a token!");
+    setTimeout(function(){nextTurn(extra);},extra?650:350);
+  }
+  function botTurn(){
+    if(over)return;
+    dice=1+Math.floor(Math.random()*6);drawHud();
+    var opts=movableList(turn,dice);
+    m.innerHTML=PLAYERS[turn].name+" rolled <b>"+dice+"</b>.";
+    if(!opts.length){setTimeout(function(){nextTurn(false);},600);return;}
+    var lv=lvlOf(game.id),choice=opts[0];
+    if(lv>=2){ /* prefer leaving base, captures, finishing */
+      var bestScore=-1;
+      opts.forEach(function(ti){
+        var t=tokens[turn][ti],score=t===-1?50:t;
+        var nt=t===-1?0:t+dice;
+        if(nt===57)score+=80;
+        if(nt<=50){var g=(PLAYERS[turn].start+nt)%52;
+          tokens.forEach(function(list,op){if(op!==turn)list.forEach(function(ot){
+            if(ot>=0&&ot<=50&&(PLAYERS[op].start+ot)%52===g&&SAFE.indexOf(g)<0)score+=70;});});}
+        if(score>bestScore){bestScore=score;choice=ti;}
+      });
+    }else choice=opts[Math.floor(Math.random()*opts.length)];
+    setTimeout(function(){var cap=doMove(turn,choice,dice);afterMove(turn,dice,cap);},550);
+  }
+  var rollBtn=btn("🎲 Roll dice",function(){
+    if(turn!==0||awaitingMove||over)return;
+    dice=1+Math.floor(Math.random()*6);drawHud();
+    var opts=movableList(0,dice);
+    if(!opts.length){m.innerHTML="You rolled <b>"+dice+"</b> — no token can move."+(dice===6?"":" (Need a 6 to leave base.)");
+      rollBtn.disabled=true;setTimeout(function(){nextTurn(false);},800);return;}
+    awaitingMove=true;rollBtn.disabled=true;
+    m.innerHTML="You rolled <b>"+dice+"</b> — click a glowing token!";
+    draw();
+  },true);
+  c.addEventListener("pointerdown",function(e){
+    if(!awaitingMove||turn!==0)return;
+    var r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*W/r.height;
+    var best=-1,bestD=44;
+    tokens[0].forEach(function(t,ti){if(!canMove(0,ti,dice))return;
+      var pos=cellXY(0,ti),d=Math.hypot(mx-pos[0],my-pos[1]);
+      if(d<bestD){bestD=d;best=ti;}});
+    if(best>=0){awaitingMove=false;var cap=doMove(0,best,dice);afterMove(0,dice,cap);}
+  });
+  reset();
+  controls(stage,[rollBtn,btn("↻ New game",function(){reset();rollBtn.disabled=false;})]);
+  hint(stage,"Roll 6 to leave base · land on a rival to capture it · ★ squares are safe · exact roll to finish");
+  return function(){};
+};
+
+
+/* ============ 12. POOL — 8-BALL vs COMPUTER ============ */
+ENGINES.pool=function(stage,game){
+  var W=780,H=460,c=makeCanvas(stage,W,H),x=c.getContext("2d");
+  var m=msgBox(stage);
+  var poolRow=el("div","poolRow");
+  stage.insertBefore(poolRow,m);poolRow.appendChild(c);
+  var poolSide=el("div","poolSide",
+    '<span class="plabel">Power</span>'+
+    '<input class="poolPower" id="poolSlider" type="range" min="5" max="100" value="60" aria-label="Shot power">'+
+    '<span class="ppct" id="poolPowPct">60%</span>'+
+    '<button class="primary shootBtn" id="poolShoot">🎱 SHOOT</button>'+
+    '<span class="plabel" style="letter-spacing:.5px;text-transform:none;text-align:center">or hold click /<br>Space to charge</span>');
+  poolRow.appendChild(poolSide);
+  var poolSlider=poolSide.querySelector("#poolSlider"),powPct=poolSide.querySelector("#poolPowPct"),shootBtn=poolSide.querySelector("#poolShoot");
+  /* table geometry */
+  var L=60,R=720,T=55,B=405,CX=(L+R)/2,CY=(T+B)/2,RAD=11;
+  var POCKETS=[{x:L,y:T,r:23},{x:CX,y:T-4,r:20},{x:R,y:T,r:23},{x:L,y:B,r:23},{x:CX,y:B+4,r:20},{x:R,y:B,r:23}];
+  var COLORS={1:"#fbbf24",2:"#2563eb",3:"#dc2626",4:"#7c3aed",5:"#f97316",6:"#16a34a",7:"#991b1b",8:"#111827"};
+  function ballColor(n){return COLORS[n>8?n-8:n];}
+  function groupOf(n){return n===0?"cue":(n===8?"eight":(n<8?"solid":"stripe"));}
+  var balls,turn,groups,over,moving,aimAngle,charging,power=60,powerDir,shot,cpuTimer=null,disposed=false,wins=0,mode="cpu",winnerWho=null,ballInHand=false,breakShot=true;
+  function nameOf(who){return mode==="2p"?(who==="you"?"Player 1":"Player 2"):(who==="you"?"You":"Computer");}
+  function cue(){return balls[0];}
+  function remaining(group){return balls.filter(function(b){return !b.potted&&groupOf(b.n)===group;}).length;}
+  /* score = your group balls already down (opponent balls / foul pots never score for the shooter) */
+  function scoreOf(who){return groups[who]?7-remaining(groups[who]):0;}
+  function groupLabel(who){
+    var g=!groups[who]?"Open":(groups[who]==="solid"?"Solids":"Stripes")+" · "+remaining(groups[who])+" left";
+    return g+" · Score "+scoreOf(who);
+  }
+  function drawHud(){hud([[nameOf("you"),groupLabel("you")],[nameOf("cpu"),groupLabel("cpu")],["Turn",over?"—":nameOf(turn)],["Level",mode==="2p"?"2P":lvlOf(game.id)]]);}
+  function reset(){
+    if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
+    balls=[{n:0,x:205,y:CY,vx:0,vy:0,potted:false}];
+    var rack=[[1],[9,2],[10,8,3],[11,4,14,6],[5,13,7,15,12]];
+    rack.forEach(function(row,ri){row.forEach(function(n,ci){
+      balls.push({n:n,x:535+ri*19.6,y:CY+(ci-ri/2)*22.4,vx:0,vy:0,potted:false});
+    });});
+    turn="you";groups={you:null,cpu:null};over=false;moving=false;winnerWho=null;ballInHand=false;breakShot=true;
+    aimAngle=0;charging=false;power=85;powerDir=1;shot=null;
+    m.innerHTML=mode==="2p"
+      ?"🎱 <b>Player 1</b> breaks! Pass-and-play: take turns on this device. Aim with the mouse, <b>hold</b> click or <kbd>Space</kbd> for power, release to shoot."
+      :"🎱 You break! Aim with the mouse, <b>hold</b> click or <kbd>Space</kbd> to charge power, release to shoot.";
+    drawHud();
+  }
+  function legalTargets(who){
+    if(!groups[who])return balls.filter(function(b){return !b.potted&&b.n!==0&&b.n!==8;});
+    var mine=balls.filter(function(b){return !b.potted&&groupOf(b.n)===groups[who];});
+    return mine.length?mine:balls.filter(function(b){return !b.potted&&b.n===8;});
+  }
+  function onEight(who){return !!groups[who]&&remaining(groups[who])===0;}
+  function shoot(angle,pow,who){
+    if(over||moving)return;
+    var sp=3+(pow/100)*17;
+    cue().vx=Math.cos(angle)*sp;cue().vy=Math.sin(angle)*sp;
+    shot={who:who,potted:[],firstHit:null,scratch:false,onEight:onEight(who),open:!groups[who],rail:false,isBreak:breakShot};
+    breakShot=false;
+    moving=true;charging=false;power=60;
+    m.innerHTML="🎱 "+nameOf(who)+(who==="you"&&mode!=="2p"?" shoot":" shoots")+"…";
+    drawHud();
+  }
+  function respotCue(){
+    var cb=cue();cb.potted=false;cb.vx=0;cb.vy=0;
+    for(var gx=205;gx>=110;gx-=18)for(var gy=CY;gy<=B-30;gy+=18){
+      var spots=[[gx,gy],[gx,2*CY-gy]];
+      for(var s=0;s<spots.length;s++){
+        var px=spots[s][0],py=spots[s][1],free=true;
+        balls.forEach(function(b){if(b.n!==0&&!b.potted&&Math.hypot(b.x-px,b.y-py)<RAD*2+2)free=false;});
+        if(free){cb.x=px;cb.y=py;return;}
+      }
+    }
+    cb.x=205;cb.y=CY;
+  }
+  function respotEight(){
+    var b8=balls.filter(function(b){return b.n===8;})[0];
+    b8.potted=false;b8.vx=0;b8.vy=0;
+    for(var d=0;d<200;d+=12){
+      var spots=[[535+d,CY],[535,CY+d],[535,CY-d],[535-d,CY]];
+      for(var s=0;s<spots.length;s++){
+        var px=spots[s][0],py=spots[s][1];
+        if(px<L+RAD||px>R-RAD||py<T+RAD||py>B-RAD)continue;
+        var free=true;
+        balls.forEach(function(b){if(b.n!==8&&!b.potted&&Math.hypot(b.x-px,b.y-py)<RAD*2+1)free=false;});
+        if(free){b8.x=px;b8.y=py;return;}
+      }
+    }
+    b8.x=535;b8.y=CY;
+  }
+  function cuePlacementValid(px,py){
+    if(px<L+RAD||px>R-RAD||py<T+RAD||py>B-RAD)return false;
+    for(var i=0;i<POCKETS.length;i++)
+      if(Math.hypot(px-POCKETS[i].x,py-POCKETS[i].y)<POCKETS[i].r+2)return false;
+    for(var j=0;j<balls.length;j++){var b=balls[j];
+      if(b.n!==0&&!b.potted&&Math.hypot(b.x-px,b.y-py)<RAD*2)return false;}
+    return true;
+  }
+  function finishGame(winner,reason){
+    over=true;turn=winner;winnerWho=winner;drawHud();
+    var scoreLine="Final score — "+nameOf("you")+" <b>"+scoreOf("you")+"</b> · "+nameOf("cpu")+" <b>"+scoreOf("cpu")+"</b>.";
+    if(mode==="2p"){
+      m.innerHTML="🏆 <b>"+nameOf(winner)+" wins the rack!</b> "+reason+" "+scoreLine+" Press New rack to play again!";
+      award(30,40,"2-player Pool rack");
+    }else if(winner==="you"){
+      wins++;setBest(game.id,wins);
+      var nl=levelUp(game.id);
+      m.innerHTML="🏆 <b>You win the rack!</b> "+reason+" "+scoreLine+" Level "+nl+" computer aims straighter.";
+      award(45,60,"Pool rack won");
+    }else{
+      m.innerHTML="🤖 Computer wins the rack. "+reason+" "+scoreLine+" Press New rack for a rematch!";
+      if(scoreOf("you")>0)award(scoreOf("you")*2,scoreOf("you")*3,"Pool rack");
+    }
+    drawHud();
+  }
+  function resolveShot(){
+    var who=shot.who,other=who==="you"?"cpu":"you";
+    var potted=shot.potted.filter(function(n){return n!==0;});
+    var names={you:nameOf("you"),cpu:nameOf("cpu")};
+    var eightRespot=false;
+    if(shot.isBreak&&potted.indexOf(8)>=0){
+      /* 8-ball on the break is re-spotted, not a loss */
+      respotEight();eightRespot=true;
+      potted=potted.filter(function(n){return n!==8;});
+    }
+    if(potted.indexOf(8)>=0){
+      if(shot.onEight&&!shot.scratch)finishGame(who,names[who]+" sank the black 8. 🎱");
+      else finishGame(other,shot.scratch?"The 8 went down with a scratch — that loses the rack.":"The black 8 fell too early — that loses the rack.");
+      return;
+    }
+    var legalFirst=shot.firstHit!==null&&legalTargetsAtShot(who,shot);
+    var noRail=shot.firstHit!==null&&!potted.length&&!shot.rail;
+    var foul=shot.scratch||shot.firstHit===null||!legalFirst||noRail;
+    /* groups are decided by the first legal pot after the break;
+       the table stays open after the break and after a foul pot */
+    var justAssigned=false;
+    if(!groups[who]&&potted.length&&!shot.isBreak&&!foul){
+      groups[who]=groupOf(potted[0]);
+      groups[other]=groups[who]==="solid"?"stripe":"solid";
+      justAssigned=true;
+    }
+    var pottedLegal=potted.some(function(n){return !groups[who]||groupOf(n)===groups[who];});
+    var note="";
+    if(eightRespot)note+=" 🎱 8-ball on the break — re-spotted.";
+    if(shot.isBreak&&potted.length&&!foul)note+=" Table is still open.";
+    if(justAssigned)note+=" "+names[who]+" take <b>"+(groups[who]==="solid"?"solids":"stripes")+"</b>.";
+    if(potted.length)note+=" Potted: <b>"+potted.join(", ")+"</b>.";
+    if(shot.scratch)note+=" 💦 Scratch — foul!";
+    else if(shot.firstHit===null)note+=" No ball touched — foul!";
+    else if(!legalFirst)note+=" Wrong ball first — foul!";
+    else if(noRail)note+=" No rail after contact — foul!";
+    if(!foul&&pottedLegal){
+      turn=who;
+      m.innerHTML="✅ <b>"+names[who]+"</b> pots and shoots again."+note+
+        (onEight(who)?" <b>Now the black 8!</b>":"");
+      drawHud();
+      if(mode==="cpu"&&who==="cpu")scheduleCpu();
+    }else{
+      turn=other;
+      if(foul){
+        /* ball in hand for the incoming player */
+        ballInHand=true;
+        var cb=cue();cb.potted=false;cb.vx=0;cb.vy=0;
+        if(shot.scratch){cb.x=205;cb.y=CY;}
+        if(mode==="cpu"&&other==="cpu"){respotCue();ballInHand=false;}
+      }
+      m.innerHTML=(mode==="cpu"&&other==="cpu"
+        ?"🤖 Computer's turn…"+(foul?" Ball in hand for the computer.":"")
+        :"🎱 <b>"+names[other]+"</b> — your turn, aim and shoot."+
+          (foul?" <b>Ball in hand:</b> move the mouse to place the cue ball, click to set it.":""))+note+
+        (onEight(other)?" <b>On the black 8!</b>":"");
+      drawHud();
+      if(mode==="cpu"&&other==="cpu")scheduleCpu();
+    }
+    shot=null;
+  }
+  /* was the first ball touched a legal target at the moment of the shot? */
+  function legalTargetsAtShot(who,s){
+    if(s.onEight)return s.firstHit===8;
+    if(s.open)return s.firstHit!==8;
+    return groupOf(s.firstHit)===groups[who];
+  }
+  /* ---------- computer aim ---------- */
+  function segClear(ax,ay,bx,by,ignore){
+    var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+    for(var i=0;i<balls.length;i++){var b=balls[i];
+      if(b.potted||ignore.indexOf(b.n)>=0)continue;
+      var t=len2?((b.x-ax)*dx+(b.y-ay)*dy)/len2:0;t=Math.max(0,Math.min(1,t));
+      if(Math.hypot(b.x-(ax+dx*t),b.y-(ay+dy*t))<RAD*2-1)return false;}
+    return true;
+  }
+  function cpuPlan(){
+    var cb=cue(),targets=legalTargets("cpu"),best=null;
+    targets.forEach(function(tb){
+      POCKETS.forEach(function(pk){
+        var dx=pk.x-tb.x,dy=pk.y-tb.y,distTP=Math.hypot(dx,dy);
+        var gx=tb.x-dx/distTP*RAD*2,gy=tb.y-dy/distTP*RAD*2;
+        if(gx<L+RAD||gx>R-RAD||gy<T+RAD||gy>B-RAD)return;
+        var distCG=Math.hypot(gx-cb.x,gy-cb.y);
+        var cut=Math.abs(Math.atan2(gy-cb.y,gx-cb.x)-Math.atan2(dy,dx));
+        if(cut>Math.PI)cut=2*Math.PI-cut;
+        if(cut>1.25)return; /* too thin a cut */
+        if(!segClear(cb.x,cb.y,gx,gy,[0,tb.n]))return;
+        if(!segClear(tb.x,tb.y,pk.x,pk.y,[0,tb.n]))return;
+        var score=distCG+distTP+cut*260;
+        if(!best||score<best.score)best={score:score,angle:Math.atan2(gy-cb.y,gx-cb.x),
+          power:Math.max(32,Math.min(88,30+(distCG+distTP)/9))};
+      });
+    });
+    var lv=lvlOf(game.id);
+    var err=(Math.random()+Math.random()-1)*Math.max(0.0035,0.021-lv*0.0017);
+    if(best)return{angle:best.angle+err,power:best.power};
+    /* no clear pot: roll up to the nearest legal ball */
+    var near=targets.slice().sort(function(a,b){
+      return Math.hypot(a.x-cb.x,a.y-cb.y)-Math.hypot(b.x-cb.x,b.y-cb.y);})[0];
+    if(!near)return{angle:0,power:40};
+    return{angle:Math.atan2(near.y-cb.y,near.x-cb.x)+err*2,power:52};
+  }
+  function scheduleCpu(){
+    if(mode!=="cpu")return;
+    if(cpuTimer)clearTimeout(cpuTimer);
+    cpuTimer=setTimeout(function(){
+      cpuTimer=null;
+      if(disposed||over||moving||turn!=="cpu")return;
+      var plan=cpuPlan();aimAngle=plan.angle;power=plan.power;
+      m.innerHTML="🤖 Computer is aiming…";
+      cpuTimer=setTimeout(function(){
+        cpuTimer=null;
+        if(disposed||over||moving||turn!=="cpu")return;
+        shoot(plan.angle,plan.power,"cpu");
+      },750);
+    },650);
+  }
+  /* ---------- physics ---------- */
+  function physics(dt){
+    var maxDisp=0;
+    balls.forEach(function(b){if(!b.potted)maxDisp=Math.max(maxDisp,Math.hypot(b.vx,b.vy)*dt);});
+    var steps=Math.max(1,Math.min(14,Math.ceil(maxDisp/5)));
+    for(var s=0;s<steps;s++){
+      balls.forEach(function(b){
+        if(b.potted)return;
+        b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
+        for(var p=0;p<POCKETS.length;p++){
+          if(Math.hypot(b.x-POCKETS[p].x,b.y-POCKETS[p].y)<POCKETS[p].r-2){
+            b.potted=true;b.vx=0;b.vy=0;
+            if(shot){shot.potted.push(b.n);if(b.n===0)shot.scratch=true;}
+            break;
+          }
+        }
+        if(b.potted)return;
+        var hitRail=false;
+        if(b.x<L+RAD){b.x=L+RAD;b.vx=Math.abs(b.vx)*.82;b.vy*=.98;hitRail=true;}
+        if(b.x>R-RAD){b.x=R-RAD;b.vx=-Math.abs(b.vx)*.82;b.vy*=.98;hitRail=true;}
+        if(b.y<T+RAD){b.y=T+RAD;b.vy=Math.abs(b.vy)*.82;b.vx*=.98;hitRail=true;}
+        if(b.y>B-RAD){b.y=B-RAD;b.vy=-Math.abs(b.vy)*.82;b.vx*=.98;hitRail=true;}
+        if(hitRail&&shot&&shot.firstHit!==null)shot.rail=true;
+      });
+      for(var i=0;i<balls.length;i++)for(var j=i+1;j<balls.length;j++){
+        var a=balls[i],b=balls[j];
+        if(a.potted||b.potted)continue;
+        var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+        if(d===0||d>=RAD*2)continue;
+        var nx=dx/d,ny=dy/d,overlap=(RAD*2-d)/2;
+        a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+        var rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+        if(rel>0){
+          var imp=rel*.96;
+          a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;
+          if(shot&&shot.firstHit===null){
+            if(a.n===0)shot.firstHit=b.n;
+            else if(b.n===0)shot.firstHit=a.n;
+          }
+        }
+      }
+    }
+    var anyMoving=false;
+    balls.forEach(function(b){
+      if(b.potted)return;
+      var f=Math.pow(.988,dt);b.vx*=f;b.vy*=f;
+      if(Math.hypot(b.vx,b.vy)<.09){b.vx=0;b.vy=0;}
+      else anyMoving=true;
+    });
+    if(moving&&!anyMoving){moving=false;resolveShot();}
+  }
+  /* ---------- drawing ---------- */
+  function drawBall(b){
+    x.save();
+    x.fillStyle="rgba(0,0,0,.35)";x.beginPath();x.arc(b.x+2,b.y+3,RAD,0,7);x.fill();
+    if(b.n===0){
+      x.fillStyle="#ffffff";x.beginPath();x.arc(b.x,b.y,RAD,0,7);x.fill();
+      x.fillStyle="#dc2626";x.beginPath();x.arc(b.x-3,b.y-3,2.2,0,7);x.fill();
+    }else if(b.n>8){
+      x.fillStyle="#ffffff";x.beginPath();x.arc(b.x,b.y,RAD,0,7);x.fill();
+      x.save();x.beginPath();x.arc(b.x,b.y,RAD,0,7);x.clip();
+      x.fillStyle=ballColor(b.n);x.fillRect(b.x-RAD,b.y-5.5,RAD*2,11);x.restore();
+      x.fillStyle="#fff";x.beginPath();x.arc(b.x,b.y,5.6,0,7);x.fill();
+      x.fillStyle="#111827";x.font="bold 8.5px Arial";x.textAlign="center";x.fillText(String(b.n),b.x,b.y+3);
+    }else{
+      x.fillStyle=ballColor(b.n);x.beginPath();x.arc(b.x,b.y,RAD,0,7);x.fill();
+      x.fillStyle="#fff";x.beginPath();x.arc(b.x,b.y,5.6,0,7);x.fill();
+      x.fillStyle="#111827";x.font="bold 8.5px Arial";x.textAlign="center";x.fillText(String(b.n),b.x,b.y+3);
+    }
+    x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.arc(b.x-3.5,b.y-4,2.6,0,7);x.fill();
+    x.strokeStyle="rgba(0,0,0,.25)";x.lineWidth=1;x.beginPath();x.arc(b.x,b.y,RAD-.5,0,7);x.stroke();
+    x.restore();
+  }
+  function aimGuide(){
+    var cb=cue(),dx=Math.cos(aimAngle),dy=Math.sin(aimAngle);
+    var bestT=1e9,hitBall=null;
+    balls.forEach(function(b){
+      if(b.potted||b.n===0)return;
+      var ox=b.x-cb.x,oy=b.y-cb.y,proj=ox*dx+oy*dy;
+      if(proj<=0)return;
+      var perp2=ox*ox+oy*oy-proj*proj,rr=RAD*2;
+      if(perp2>=rr*rr)return;
+      var t=proj-Math.sqrt(rr*rr-perp2);
+      if(t<bestT){bestT=t;hitBall=b;}
+    });
+    var wallT=1e9;
+    if(dx>0)wallT=Math.min(wallT,(R-RAD-cb.x)/dx);if(dx<0)wallT=Math.min(wallT,(L+RAD-cb.x)/dx);
+    if(dy>0)wallT=Math.min(wallT,(B-RAD-cb.y)/dy);if(dy<0)wallT=Math.min(wallT,(T+RAD-cb.y)/dy);
+    var t=Math.min(bestT,wallT),gx=cb.x+dx*t,gy=cb.y+dy*t;
+    x.save();
+    x.strokeStyle="rgba(255,255,255,.65)";x.lineWidth=1.6;x.setLineDash([6,6]);
+    x.beginPath();x.moveTo(cb.x+dx*RAD,cb.y+dy*RAD);x.lineTo(gx,gy);x.stroke();
+    x.setLineDash([]);
+    if(hitBall&&bestT<=wallT){
+      x.strokeStyle="rgba(255,255,255,.8)";x.beginPath();x.arc(gx,gy,RAD,0,7);x.stroke();
+      var tx=hitBall.x-gx,ty=hitBall.y-gy,tl=Math.hypot(tx,ty)||1;
+      x.strokeStyle="rgba(251,191,36,.9)";x.lineWidth=2;
+      x.beginPath();x.moveTo(hitBall.x,hitBall.y);x.lineTo(hitBall.x+tx/tl*42,hitBall.y+ty/tl*42);x.stroke();
+    }
+    /* cue stick */
+    var pull=16+(charging||(mode==="cpu"&&turn==="cpu")?power*.55:0);
+    var sx=cb.x-dx*(RAD+pull),sy=cb.y-dy*(RAD+pull);
+    x.strokeStyle="#d6a35c";x.lineWidth=6;x.lineCap="round";
+    x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=4;
+    x.beginPath();x.moveTo(sx,sy);x.lineTo(sx-dx*190,sy-dy*190);x.stroke();
+    x.strokeStyle="#3b0764";x.lineWidth=7;
+    x.beginPath();x.moveTo(sx-dx*130,sy-dy*130);x.lineTo(sx-dx*190,sy-dy*190);x.stroke();
+    x.restore();
+  }
+  function draw(){
+    x.clearRect(0,0,W,H);
+    var rail=x.createLinearGradient(0,0,W,H);
+    rail.addColorStop(0,"#4c1d95");rail.addColorStop(.5,"#2e1065");rail.addColorStop(1,"#164e63");
+    x.fillStyle=rail;x.beginPath();x.roundRect(6,6,W-12,H-12,30);x.fill();
+    x.strokeStyle="#22d3ee";x.lineWidth=2;x.shadowColor="#22d3ee";x.shadowBlur=10;
+    x.beginPath();x.roundRect(6,6,W-12,H-12,30);x.stroke();x.shadowBlur=0;
+    var felt=x.createRadialGradient(CX,CY,60,CX,CY,460);
+    felt.addColorStop(0,"#0d9464");felt.addColorStop(1,"#065f46");
+    x.fillStyle=felt;x.beginPath();x.roundRect(L-14,T-14,R-L+28,B-T+28,18);x.fill();
+    x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=3;
+    x.beginPath();x.roundRect(L-14,T-14,R-L+28,B-T+28,18);x.stroke();
+    /* head string + spots */
+    x.strokeStyle="rgba(255,255,255,.16)";x.lineWidth=1.5;
+    x.beginPath();x.moveTo(225,T);x.lineTo(225,B);x.stroke();
+    x.fillStyle="rgba(255,255,255,.35)";
+    [[225,CY],[535,CY],[CX,CY]].forEach(function(s){x.beginPath();x.arc(s[0],s[1],3,0,7);x.fill();});
+    /* rail diamonds */
+    x.fillStyle="#67e8f9";
+    for(var i=1;i<8;i++){if(i===4)continue;
+      [26,H-26].forEach(function(yy){x.save();x.translate(L+(R-L)*i/8,yy);x.rotate(Math.PI/4);x.fillRect(-3.4,-3.4,6.8,6.8);x.restore();});}
+    for(var j=1;j<4;j++){
+      [30,W-30].forEach(function(xx){x.save();x.translate(xx,T+(B-T)*j/4);x.rotate(Math.PI/4);x.fillRect(-3.4,-3.4,6.8,6.8);x.restore();});}
+    /* pockets */
+    POCKETS.forEach(function(p){
+      x.fillStyle="#05060f";x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
+      x.strokeStyle="#fbbf24";x.lineWidth=2.5;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.stroke();
+    });
+    balls.forEach(function(b){if(!b.potted&&b.n!==0)drawBall(b);});
+    if(!cue().potted)drawBall(cue());
+    if(ballInHand&&!over){
+      var cb=cue(),ok=cuePlacementValid(cb.x,cb.y);
+      x.strokeStyle=ok?"#34d399":"#fb7185";x.lineWidth=2.5;x.setLineDash([5,4]);
+      x.shadowColor=x.strokeStyle;x.shadowBlur=10;
+      x.beginPath();x.arc(cb.x,cb.y,RAD+6,0,7);x.stroke();
+      x.setLineDash([]);x.shadowBlur=0;
+    }
+    if(!moving&&!over&&!ballInHand&&!cue().potted)aimGuide();
+    if(over&&winnerWho){
+      x.fillStyle="rgba(5,6,20,.72)";x.beginPath();x.roundRect(6,6,W-12,H-12,30);x.fill();
+      x.textAlign="center";
+      x.font="52px Arial";x.fillText("🏆",CX,CY-72);
+      x.fillStyle="#fbbf24";x.font="bold 44px Segoe UI,Arial";
+      x.shadowColor="#fbbf24";x.shadowBlur=18;
+      x.fillText((mode==="2p"?nameOf(winnerWho):(winnerWho==="you"?"You":nameOf(winnerWho)))+" WINS!",CX,CY-8);
+      x.shadowBlur=0;
+      x.fillStyle="#eef0ff";x.font="bold 24px Segoe UI,Arial";
+      x.fillText(nameOf("you")+"  "+scoreOf("you")+"  —  "+scoreOf("cpu")+"  "+nameOf("cpu"),CX,CY+38);
+      x.fillStyle="#9aa3d8";x.font="17px Segoe UI,Arial";
+      x.fillText(mode==="2p"?"Pass-and-play rack complete — press New rack to play again":"Press New rack to play again",CX,CY+74);
+    }
+  }
+  function step(dt){
+    if(charging){
+      power+=powerDir*1.7*dt;
+      if(power>=100){power=100;powerDir=-1;}
+      if(power<=0){power=0;powerDir=1;}
+    }
+    if(moving)physics(dt);
+    if(document.activeElement!==poolSlider)poolSlider.value=Math.round(power);
+    powPct.textContent=Math.round(power)+"%";
+    draw();
+  }
+  var stopRaf=rafLoop(step);
+  /* ---------- input ---------- */
+  function canAim(){return !over&&!moving&&!ballInHand&&(mode==="2p"||turn==="you");}
+  function pointerPos(e){var r=c.getBoundingClientRect();
+    return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+  function aimAt(e){
+    var p=pointerPos(e),cb=cue();
+    if(ballInHand&&!over&&!moving&&(mode==="2p"||turn==="you")){
+      cb.x=Math.max(L+RAD,Math.min(R-RAD,p.x));
+      cb.y=Math.max(T+RAD,Math.min(B-RAD,p.y));
+      return;
+    }
+    if(!canAim())return;
+    aimAngle=Math.atan2(p.y-cb.y,p.x-cb.x);
+  }
+  c.addEventListener("pointermove",aimAt);
+  c.addEventListener("pointerdown",function(e){
+    if(ballInHand&&!over&&!moving&&(mode==="2p"||turn==="you")){
+      aimAt(e);
+      var cb=cue();
+      if(cuePlacementValid(cb.x,cb.y)){
+        ballInHand=false;
+        m.innerHTML="🎱 <b>"+nameOf(turn)+"</b> — cue ball placed. Aim and shoot!";
+      }else{
+        m.innerHTML="⚠️ Can't place there — cue ball needs clear space away from balls and pockets.";
+      }
+      return;
+    }
+    if(!canAim())return;aimAt(e);
+    charging=true;power=0;powerDir=1;
+  });
+  poolSlider.addEventListener("input",function(){power=+poolSlider.value;charging=false;});
+  shootBtn.addEventListener("click",function(){
+    if(ballInHand){m.innerHTML="⚠️ Place the cue ball first — move the mouse on the table, click to set it.";return;}
+    if(canAim())shoot(aimAngle,Math.max(5,power),turn);
+  });
+  function releaseShot(){
+    if(!charging)return;
+    charging=false;
+    if(canAim()&&power>=3)shoot(aimAngle,power,turn);
+    else power=60;
+  }
+  addEventListener("pointerup",releaseShot);
+  var offKeys=keyHandler(function(e){
+    if(e.key===" "){e.preventDefault();if(canAim()&&!e.repeat&&!charging){charging=true;power=0;powerDir=1;}}
+    else if(e.key==="ArrowLeft"&&canAim()){e.preventDefault();aimAngle-=0.004;}
+    else if(e.key==="ArrowRight"&&canAim()){e.preventDefault();aimAngle+=0.004;}
+  });
+  var upKeys=function(e){if(e.key===" ")releaseShot();};
+  addEventListener("keyup",upKeys);
+  var modeBtn=btn("Mode: Vs Computer",function(){
+    mode=mode==="cpu"?"2p":"cpu";
+    modeBtn.textContent=mode==="cpu"?"Mode: Vs Computer":"Mode: 2 Players (pass-and-play)";
+    reset();
+  });
+  reset();
+  controls(stage,[btn("↻ New rack",reset,true),modeBtn]);
+  hint(stage,"Mouse aims · set power with the <b>side slider</b> and press <b>SHOOT</b>, or <b>hold</b> click / <kbd>Space</kbd> to charge · <kbd>←</kbd><kbd>→</kbd> fine aim<br>Vs Computer has levels. 2 Players is pass-and-play on this device — Player 1 and Player 2 alternate turns, score is balls potted.<br>Full 8-ball rules: triangle rack, open table until the first pot, then solids vs stripes. Pot your group, then the black 8 last. Fouls — scratch, no contact, wrong ball first, no rail after contact — give the other player <b>ball in hand</b> (place the cue ball anywhere). 8 on the break is re-spotted; early 8 loses the rack.");
+  return function(){
+    disposed=true;stopRaf();offKeys();
+    removeEventListener("keyup",upKeys);
+    removeEventListener("pointerup",releaseShot);
+    if(cpuTimer)clearTimeout(cpuTimer);
+  };
+};
+
+/* ============ DEVELOPER PANEL (demo only) ============ */
+var DEV={god:false,unlockAll:false,unlocked:false};
+try{var dv=JSON.parse(localStorage.getItem("galaxyArcadeDev")||"{}");DEV.god=!!dv.god;DEV.unlockAll=!!dv.unlockAll;DEV.unlocked=!!dv.unlocked;}catch(e){}
+window.DEV=DEV;
+function saveDev(){try{localStorage.setItem("galaxyArcadeDev",JSON.stringify(DEV));}catch(e){}}
+function devRefresh(){
+  document.getElementById("devLocked").style.display=DEV.unlocked?"none":"block";
+  document.getElementById("devTools").style.display=DEV.unlocked?"block":"none";
+  var g=document.getElementById("devGod");
+  g.textContent="🛡️ God mode / infinite lives: "+(DEV.god?"ON":"OFF");
+  g.classList.toggle("toggleOn",DEV.god);
+}
+function openDev(){devRefresh();document.getElementById("devOverlay").classList.add("show");}
+function closeDev(){document.getElementById("devOverlay").classList.remove("show");}
+document.getElementById("settingsBtn").addEventListener("click",openDev);
+document.getElementById("devClose").addEventListener("click",closeDev);
+document.getElementById("devOverlay").addEventListener("click",function(e){if(e.target===this)closeDev();});
+document.getElementById("devUnlock").addEventListener("click",function(){
+  var code=document.getElementById("devCode").value.trim();
+  if(code==="1234"){DEV.unlocked=true;saveDev();devRefresh();toast("🛠️ Developer mode unlocked (demo only)");}
+  else document.getElementById("devErr").textContent="Wrong code. Hint: it's 4 digits.";
+});
+document.getElementById("devCode").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("devUnlock").click();});
+document.getElementById("devCoins").addEventListener("click",function(){S.coins+=1000;save();refreshStats();toast("🪙 +1,000 demo coins");});
+document.getElementById("devXp").addEventListener("click",function(){var before=playerLevel();S.xp+=500;save();refreshStats();toast("⭐ +500 XP — player level "+before+" → "+playerLevel());});
+document.getElementById("devUnlockAll").addEventListener("click",function(){
+  DEV.unlockAll=true;saveDev();
+  GAMES.forEach(function(g){if(lvlOf(g.id)<5)S.levels[g.id]=5;});
+  save();renderHub();toast("🚀 All ships, galaxies & levels unlocked! Golden ship in Galaxy Strike");
+});
+document.getElementById("devGod").addEventListener("click",function(){
+  DEV.god=!DEV.god;saveDev();devRefresh();
+  toast(DEV.god?"🛡️ God mode ON — infinite lives":"🛡️ God mode OFF");
+});
+document.getElementById("devSkip").addEventListener("click",function(){
+  if(currentId){
+    var nl=levelUp(currentId);S.coins+=50;S.xp+=50;save();refreshStats();closeDev();
+    toast("⏭️ Level skipped! Now level "+nl+" (+50 coins, +50 XP)");
+    document.getElementById("backBtn").click();
+  }else toast("Open a game first, then use Skip level.");
+});
+document.getElementById("devMaxLevel").addEventListener("click",function(){
+  GAMES.forEach(function(g){S.levels[g.id]=10;});save();renderHub();toast("⬆️ All games set to level 10");
+});
+document.getElementById("devReset").addEventListener("click",function(){
+  S={coins:100,xp:0,levels:{},best:{}};DEV.god=false;DEV.unlockAll=false;save();saveDev();devRefresh();
+  if(currentId)document.getElementById("backBtn").click();else renderHub();
+  toast("🗑️ Progress reset — fresh start!");
+});
+document.getElementById("devLock").addEventListener("click",function(){
+  DEV.unlocked=false;DEV.god=false;saveDev();devRefresh();toast("🔒 Developer mode locked");
+});
+/* keyboard shortcut: press D three times quickly on hub opens settings */
+(function(){var n=0,t=0;addEventListener("keydown",function(e){
+  if(e.key.toLowerCase()!=="d")return;
+  var now=Date.now();n=(now-t<700)?n+1:1;t=now;
+  if(n>=3){n=0;openDev();}
+});})();
+
+/* ============ boot ============ */
+renderHub();
+</script>
+</body>
+</html>
