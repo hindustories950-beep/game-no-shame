@@ -1,0 +1,1 @@
+{"dependencies":{"@capacitor/core":"^6.0.0","@capacitor/ios":"^6.0.0"},"description":"Game No Shame - iOS app (Capacitor)","devDependencies":{"@capacitor/cli":"^6.0.0"},"name":"game-no-shame","private":true,"scripts":{"open:ios":"npx cap open ios","sync":"npx cap sync"},"version":"1.0.0"}
